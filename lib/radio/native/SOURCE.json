@@ -1,0 +1,18 @@
+{
+    "name": "Radio connection helper",
+    "version": "2.2.0",
+    "license": "GPL-3.0-only",
+    "source": "connect.c",
+    "architecture": "Windows x86 (32-bit)",
+    "dependencies": [
+        "KERNEL32.dll",
+        "the already-loaded game bass.dll (resolved at runtime)"
+    ],
+    "compiler": "i686-w64-mingw32-gcc (GCC) 16.2.0",
+    "build_from": "moonloader directory",
+    "command": "i686-w64-mingw32-gcc -std=c11 -O2 -Wall -Wextra -Wno-cast-function-type -shared -nostdlib -Wl,--entry,_DllMain@12,--kill-at,--no-insert-timestamp lib/radio/native/connect.c -lkernel32 -o lib/radio/native/radio_connect.dll",
+    "sha256": {
+        "connect.c": "b49c8adbc600a73a20d4d52c864913e6dd3d591222af78f354dca2ab4d14ec86",
+        "radio_connect.dll": "1c4ef371e0a77dbe0f2625e6da569418ba0f656b53cb65ea309eca224dc45745"
+    }
+}
