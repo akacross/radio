@@ -1,5 +1,28 @@
 # Changelog
 
+## 2.2.1 - 2026-10-11
+
+The player has its own size and moves while you edit the layout, cover art loads in the background, and SA-MP's audio library can be updated on request.
+
+- A missing or damaged file is repaired from this version's own copy, never a newer one. A missing library used to stop it with an error.
+- Hotkeys move to keybinds.json (yours are carried over) and work with mouse buttons.
+- `/radio log` chooses what reaches chat.
+- No Radio and autobind's No Radio no longer undo each other.
+- A Menu key you can bind to open this window (unbound by default).
+- **Updates are offered, never installed on their own**: Interface tab > Updates shows what an update would download, and `/radio update` installs it. Checking at startup is off by default.
+- Cover art appears without a hitch: it is decoded in the background instead of pausing the game for a moment on every new cover.
+- Every enabled audio output can be chosen in Settings > Audio output, not only Default; Default follows your system output.
+- SA-MP's audio library can be updated from the 2010 version it ships: `/radio bass` shows it, `/radio bass update` installs the current one for your next start, `/radio bass restore` undoes it. Nothing changes unless you ask.
+- The settings window costs less to keep open: library and queue rows are no longer rebuilt every frame.
+- Menus and on-screen panels redraw only when something changes or you use them, which leaves more frames for the game; `/perf` shows what every akacross mod costs per frame.
+- A key you have just bound no longer fires on the same press that bound it.
+- Closing the game no longer releases graphics objects into a device that is shutting down (a crash on exit).
+- The on-screen player moves and resizes only while you edit the layout (Interface tab > Edit layout for this mod, Edit all mods for every mod at once, or `/layout`): drag to move, scroll over it to resize, Escape or Done to finish.
+- While the settings window is open or you edit the layout, the player shows even with Show controls off, with sample lines when nothing is loaded.
+- Interface > Player > Match refresh rate (off by default): the player and the open menu redraw at your monitor's refresh rate instead of 30 times a second, so the scrolling title moves smoothly on a faster screen.
+- The player has its own size: Interface tab > Player scale, apart from the window's UI scale.
+- Its play and volume controls can sit above the title (Interface tab > Player > Controls); the player then grows upward, for one near the bottom of the screen.
+
 ## 2.2.0 - 2026-09-27
 
 ### Added

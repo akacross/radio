@@ -1,11 +1,54 @@
 -- SPDX-License-Identifier: GPL-3.0-only
 -- Use the game's existing BASS device. Never initialize/free it or change its config.
 local ffi = require 'ffi'
-local M = {}
+-- Slider level 1 (100%) plays the BASS channel at GAIN times full scale (1 matches
+-- other players such as VLC); the 150% boost is 1.5 x GAIN.
+local M = {GAIN = 1}
+
+--[[
+    The non-Lua files Radio ships (lib/akacross/test/manifest.lua reads this
+    table): the BASS add-ons BASS_PluginLoad takes from codecs/, the native
+    connect helper, the BASS the player may install over SA-MP's own
+    (akacross.bass), and every licence and SOURCE record beside them. Without
+    it the release list held only Lua - a sync would have removed bassflac.dll
+    and the helper from the clone, and never shipped the newer add-ons.
+]]
+local SHIPS = {
+    'radio/README.md',
+    'radio/codecs/SOURCE.json',
+    'radio/codecs/bassflac.dll', 'radio/codecs/bassflac.txt',
+    'radio/codecs/bass_aac.dll', 'radio/codecs/bass_aac.txt', 'radio/codecs/bass_aac-gpl.txt',
+    'radio/codecs/basshls.dll', 'radio/codecs/basshls.txt',
+    'radio/codecs/bassopus.dll', 'radio/codecs/bassopus.txt',
+    'radio/codecs/basswebm.dll', 'radio/codecs/basswebm.txt',
+    'radio/native/SOURCE.json', 'radio/native/connect.c', 'radio/native/radio_connect.dll',
+    'radio/bass/SOURCE.json', 'radio/bass/bass.dll', 'radio/bass/bass.txt',
+}
+M.SHIPS = SHIPS
+
+--[[
+    SA-MP sets BASS's shared stream volume (BASS_CONFIG_GVOL_STREAM, 0-10000) from
+    the game's radio slider - 1312 on one install - and BASS multiplies every
+    stream by it, so Radio at 100% played at about 13% and GAIN could not reach
+    normal loudness. Radio divides that factor back out on its own channel only:
+    the shared setting, which other streams and mods rely on, is never changed.
+    The floor keeps a muted game radio (0) from asking for unbounded gain; the
+    product is still silent then.
+]]
+local function sharedScale(bass)
+    local value = tonumber(bass.BASS_GetConfig(5)) or 10000
+    return math.max(0.01, math.min(1, value / 10000))
+end
+M.sharedScale = sharedScale
+-- Optional decoders beside BASSFLAC, from the same codecs folder. The plugin system
+-- makes BASS_StreamCreateFile/URL use them; a missing file only leaves that format out.
+M.ADDONS = {{file = 'bassopus', label = 'Opus'}, {file = 'bass_aac', label = 'AAC'},
+    {file = 'basshls', label = 'HLS'}, {file = 'basswebm', label = 'WebM'}}
 local CDEF = [[
 unsigned int __stdcall BASS_PluginLoad(const char *, unsigned int);
 int __stdcall BASS_ErrorGetCode(void);
 unsigned int __stdcall BASS_GetDevice(void);
+int __stdcall BASS_Init(int, unsigned int, unsigned int, void *, void *);
 int __stdcall BASS_SetDevice(unsigned int);
 typedef struct { const char *name; const char *driver; unsigned int flags; } RADIO_DEVICEINFO;
 int __stdcall BASS_GetDeviceInfo(unsigned int, RADIO_DEVICEINFO *);
@@ -138,13 +181,14 @@ function M.parseTags(raw)
         if not tags.artist or tags.artist == '' then tags.artist = M.text(raw.id3:sub(34, 63)) end
         if not tags.album or tags.album == '' then tags.album = M.text(raw.id3:sub(64, 93)) end
     end
-    for line in (raw.ogg or ''):gmatch('[^%z]+') do
+    -- Ogg comments and MP4/iTunes metadata (BASS_TAG_MP4) share the key=value list format.
+    for line in ((raw.ogg or '') .. '\0' .. (raw.mp4 or '')):gmatch('[^%z]+') do
         local key, value = line:match('^([^=]+)=(.*)$')
         if key then
             key, value = key:upper(), M.text(value)
             if value ~= '' then
                 local field = ({TITLE = 'title', ARTIST = 'artist', ALBUM = 'album', ALBUMARTIST = 'album_artist',
-                    TRACKNUMBER = 'track', DISCNUMBER = 'disc'})[key]
+                    TRACKNUMBER = 'track', DISCNUMBER = 'disc', TRACK = 'track', DISC = 'disc'})[key]
                 if field then tags[field] = value end
             end
         end
@@ -199,6 +243,63 @@ local function connectWorker(linda, dll, bridgePath, definitions, source, device
     while not linda:get('received') and not linda:get('cancel') do linda:receive(0.01, 'wake') end
 end
 
+-- GTA's main loop only sleeps while its window is in the background (WinMain,
+-- the check at 0x748A89), so Radio's own end-of-track poll stops with it. This
+-- lane keeps local music going: it acts only once the game thread's heartbeat is
+-- stale AND the current stream has ended, then plays the next precomputed path.
+-- 'busy' plus a heartbeat re-check makes the hand-back race free: either the lane
+-- sees a fresh beat and backs off, or the game thread sees busy and waits.
+-- The lane owns only streams it created; the one it hands back is marked adopted.
+local STALE_MS = 1500
+local function advanceWorker(linda, dll, definitions, first, paths)
+    local ffi = require 'ffi'
+    ffi.cdef(definitions)
+    pcall(ffi.cdef, 'unsigned long __stdcall GetTickCount(void);')
+    local bass, kernel = ffi.load(dll), ffi.C
+    local current, created, step = first, 0, 0
+    set_finalizer(function()
+        if created ~= 0 and created ~= linda:get('adopted') then bass.BASS_StreamFree(created) end
+    end)
+    local function stale()
+        return (tonumber(kernel.GetTickCount()) - (linda:get('beat') or 0)) % 4294967296 > STALE_MS
+    end
+    while not linda:get('halt') do
+        if step < #paths and stale() and bass.BASS_ChannelIsActive(current) == 0 then
+            linda:set('busy', true)
+            if stale() and not linda:get('halt') then
+                local nextId = 0
+                while nextId == 0 and step < #paths do
+                    step = step + 1
+                    nextId = bass.BASS_StreamCreateFile(0, paths[step], 0, 0, 0)
+                end
+                if nextId ~= 0 then
+                    bass.BASS_ChannelSetDevice(nextId, bass.BASS_ChannelGetDevice(current))
+                    local shared = math.max(0.01, math.min(1, (tonumber(bass.BASS_GetConfig(5)) or 10000) / 10000))
+                    bass.BASS_ChannelSetAttribute(nextId, 2, (linda:get('gain') or 1) / shared)
+                    bass.BASS_ChannelPlay(nextId, 0)
+                    if created ~= 0 then bass.BASS_StreamFree(created) end
+                    current, created = nextId, nextId
+                    linda:set('state', {id = tonumber(nextId), step = step})
+                end
+            end
+            linda:set('busy', nil)
+        end
+        linda:receive(0.2, 'wake')
+    end
+end
+
+local function advancerFactory(dll)
+    local lanes = require 'lanes'
+    if lanes.configure then lanes = lanes.configure{with_timers = false} end
+    pcall(ffi.cdef, 'unsigned long __stdcall GetTickCount(void);')
+    assert(ffi.C.GetTickCount)
+    local generate = lanes.gen('*', {cancelstep = false, package = {path = package.path, cpath = package.cpath}}, advanceWorker)
+    return function(first, paths)
+        local linda = lanes.linda()
+        return {linda = linda, lane = generate(linda, dll, CDEF, first, paths), tick = function() return tonumber(ffi.C.GetTickCount()) end}
+    end
+end
+
 local function workerFactory(dll, bass, bridgePath)
     local lanes = require 'lanes'
     if lanes.configure then lanes = lanes.configure{with_timers = false} end
@@ -249,10 +350,26 @@ function M.new(opts)
         registered = handle ~= 0 or code == 14
         if not registered then failure = ('Could not load %s (%s).'):format(pluginPath, errorText(code)); log(failure)
         else log('FLAC decoder ready (BASSFLAC).') end
+        -- Code 14 is BASS_ERROR_ALREADY: registered by an earlier load or another Radio state.
+        self.decoders = registered and {'FLAC'} or {}
+        local folder = pluginPath:match('^(.*\\)') or ''
+        for _, addon in ipairs(opts.addons or M.ADDONS) do
+            local path = folder .. addon.file .. '.dll'
+            local plugin = bass.BASS_PluginLoad(path, 0)
+            local addonCode = plugin == 0 and bass.BASS_ErrorGetCode() or 0
+            if plugin ~= 0 or addonCode == 14 then self.decoders[#self.decoders + 1] = addon.label
+            else log(('Optional %s decoder unavailable: %s (%s).'):format(addon.label, path, errorText(addonCode))) end
+        end
+        log('Decoders: ' .. table.concat(self.decoders, ', '))
         if opts.workerFactory ~= nil then factory = opts.workerFactory or nil
         else
             local workerOK, value = pcall(workerFactory, dll, bass, (getWorkingDirectory() .. '/lib/radio/native/radio_connect.dll'):gsub('/', '\\'))
             if workerOK then factory = value else log('Threaded connects unavailable; synchronous fallback: ' .. tostring(value)) end
+        end
+        if opts.advancer ~= nil then self.advancer = opts.advancer or nil
+        else
+            local advanceOK, value = pcall(advancerFactory, dll)
+            if advanceOK then self.advancer = value else log('Background track advance unavailable: ' .. tostring(value)) end
         end
         return registered, failure
     end
@@ -263,20 +380,47 @@ function M.new(opts)
         if ok and handle and handle ~= 0 then return wrap(handle, 'MoonLoader fallback', source) end
         return nil, directError or (ok and 'audio stream could not be opened' or tostring(handle))
     end
+    --[[
+        Outputs. An ENABLED device is usable: SA-MP initializes only the one it
+        plays on (BASS "Default", which follows the system's default output),
+        so every other real device read as unavailable - initialized or not
+        was the test before 2.2.1, and under Proton/PipeWire that left the
+        whole list unavailable but Default. A chosen output nobody initialized
+        is initialized here, on demand (ensureOutput).
+    ]]
     function audio:outputs()
         self:initialize()
         local devices = {}
         if not bass then return devices end
         local info = ffi.new('RADIO_DEVICEINFO[1]')
+        local band = require('bit').band
         for id = 1, 256 do
             if bass.BASS_GetDeviceInfo(id, info) == 0 then break end
             local flags = tonumber(info[0].flags)
             local name = info[0].name ~= nil and ffi.string(info[0].name) or ('Device ' .. id)
             local driver = info[0].driver ~= nil and ffi.string(info[0].driver) or ''
             devices[#devices + 1] = {id = id, name = M.text(name), key = driver ~= '' and driver or name,
-                available = require('bit').band(flags, 5) == 5, default = require('bit').band(flags, 2) ~= 0}
+                available = band(flags, 1) ~= 0, initialized = band(flags, 4) ~= 0,
+                default = band(flags, 2) ~= 0, follows = driver == '' and name == 'Default'}
         end
         return devices
+    end
+    -- Initialize an enabled output nobody has. BASS_Init also makes it the
+    -- calling thread's current device - this is the game thread, where SA-MP
+    -- creates its own audio streams - so the previous device is put back.
+    local function ensureOutput(device)
+        if device.initialized then return true end
+        if not bass.BASS_Init then return false, 'BASS_Init unavailable' end
+        local previous = bass.BASS_GetDevice()
+        local ok = bass.BASS_Init(device.id, 44100, 0, nil, nil) ~= 0
+        local code = ok and 0 or bass.BASS_ErrorGetCode()
+        if previous ~= 0xFFFFFFFF then bass.BASS_SetDevice(previous) end
+        if ok or code == 14 then   -- BASS_ERROR_ALREADY: someone just did
+            device.initialized = true
+            log(('Initialized audio output %d (%s) for Radio.'):format(device.id, device.name))
+            return true
+        end
+        return false, errorText(code)
     end
     function audio:selectOutput(key, handle)
         local target, first
@@ -287,7 +431,9 @@ function M.new(opts)
             end
         end
         if key == '' then target = target or first end
-        if not target then return false, 'Output is unavailable or not initialized by the game. Choose an active output and Refresh.' end
+        if not target then return false, 'Output is disabled or disconnected. Choose another output and Refresh.' end
+        local ready, why = ensureOutput(target)
+        if not ready then return false, 'Could not open that output: ' .. tostring(why) end
         if handle then
             if handle.backend ~= 'BASS' then return false, 'Output switching requires the direct BASS backend.' end
             if bass.BASS_ChannelSetDevice(handle.id, target.id) == 0 then return false, errorText(bass.BASS_ErrorGetCode()) end
@@ -371,23 +517,67 @@ function M.new(opts)
             end
         end
     end
+    -- Hand the upcoming local tracks to the background advancer for this handle.
+    function audio:watch(h, paths, level)
+        self:unwatch()
+        if not self.alive or not self.advancer or not h or h.backend ~= 'BASS' or #paths == 0 then return false end
+        local native = {}
+        for i, path in ipairs(paths) do native[i] = path:gsub('/', '\\') end
+        local ok, job = pcall(self.advancer, h.id, native)
+        if not ok then log('Background track advance failed to start: ' .. tostring(job)); return false end
+        self.watching = {job = job, handle = h, paths = paths}
+        self:beat(level)
+        return true
+    end
+    function audio:unwatch(adopted)
+        local w = self.watching
+        if not w then return end
+        self.watching = nil
+        if adopted then w.job.linda:set('adopted', adopted) end
+        w.job.linda:set('halt', true); w.job.linda:send('wake', true)
+        self.retired[#self.retired + 1] = w.job
+    end
+    -- Every game tick: keep the lane idle, and take back what it played while the
+    -- game was frozen. Returns the adopted handle and its 1-based step, if any.
+    function audio:beat(level)
+        local w = self.watching
+        if not w then return nil end
+        local linda = w.job.linda
+        linda:set('beat', w.job.tick())
+        if level then linda:set('gain', level * M.GAIN) end
+        -- An advance already under way only opens one file; wait it out.
+        for _ = 1, 50 do
+            if not linda:get('busy') then break end
+            linda:receive(0.005, 'never')
+        end
+        local state = linda:get('state')
+        if not state then return nil end
+        local handle = wrap(state.id, 'BASS', w.paths[state.step])
+        self:unwatch(state.id)
+        return handle, state.step
+    end
     function audio:cancel()
         for _, request in ipairs(self.pending) do request.worker:cancel(); self.retired[#self.retired + 1] = request.worker end
         self.pending = {}
     end
     function audio:shutdown()
-        self.alive = false; self:cancel()
+        self.alive = false; self:cancel(); self:unwatch()
         if self.probe then bass.BASS_StreamFree(self.probe); self.probe = nil end
     end
     function audio:release(h)
+        if self.watching and self.watching.handle == h then self:unwatch() end
         if h.freed then return end
         h.freed = true
         if h.backend == 'BASS' then bass.BASS_ChannelStop(h.id); bass.BASS_StreamFree(h.id)
         else fallback.release(h.id) end
     end
     function audio:volume(h, value)
-        if h.backend == 'BASS' then return bass.BASS_ChannelSetAttribute(h.id, 2, value) ~= 0 end
-        fallback.volume(h.id, value); return true
+        if h.backend == 'BASS' then
+            h.level, h.shared = value, sharedScale(bass)
+            return bass.BASS_ChannelSetAttribute(h.id, 2, value * M.GAIN / h.shared) ~= 0
+        end
+        -- Only the direct BASS channel can amplify; MoonLoader playback stays at most at normal level.
+        fallback.volume(h.id, math.min(1, value)); return true
     end
     function audio:action(h, action)
         if h.backend ~= 'BASS' then fallback.action(h.id, ({STOP = 0, PLAY = 1, PAUSE = 2, RESUME = 3})[action]); return true end
@@ -410,6 +600,8 @@ function M.new(opts)
         return ok ~= 0, ok == 0 and errorText(bass.BASS_ErrorGetCode()) or nil
     end
     function audio:status(h)
+        -- Polled while playing: follow the game's radio slider if it moved.
+        if h.backend == 'BASS' and h.level and sharedScale(bass) ~= h.shared then self:volume(h, h.level) end
         local state = h.backend == 'BASS' and bass.BASS_ChannelIsActive(h.id) or fallback.status(h.id)
         return (h.backend == 'BASS' and state == 0 or h.backend ~= 'BASS' and state == -1) and 'STOPPED' or 'ACTIVE'
     end
@@ -458,6 +650,7 @@ function M.new(opts)
         local tags = M.parseTags{
             meta = tag(h, 5), ogg = tag(h, 2, 'multi'), icy = tag(h, 4, 'multi'), http = tag(h, 3, 'multi'),
             id3v2 = not h.remote and tag(h, 1, 'id3v2'), id3 = not h.remote and tag(h, 0, 'id3'),
+            mp4 = not h.remote and tag(h, 7, 'multi'),
         }
         if not h.remote then h.cachedTags = tags end
         return tags
@@ -482,4 +675,5 @@ function M.new(opts)
     function audio:backend(h) return h and h.backend or (bass and 'BASS' or 'MoonLoader fallback') end
     return audio
 end
+M._VERSION = '2.2.1'  -- versioned from radio 2.2.1, for the release manifest
 return M

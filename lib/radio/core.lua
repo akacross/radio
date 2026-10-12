@@ -1,8 +1,9 @@
 -- SPDX-License-Identifier: GPL-3.0-only
 -- Radio's host-testable configuration, library and stream lifecycle.
-local M = {}
+-- Volume is the slider level: 1 is 100%, above it is boost (audio.lua maps it to gain).
+local M = {MAX_VOLUME = 1.5}
 local formats = {}
-for ext in ('mp3 mp4 wav m4a flac m4r ogg mp2 amr wma aac aiff'):gmatch('%S+') do formats[ext] = true end
+for ext in ('mp3 mp4 wav m4a flac m4r ogg mp2 amr wma aac aiff opus webm mka'):gmatch('%S+') do formats[ext] = true end
 
 function M.copy(value)
     if type(value) ~= 'table' then return value end
@@ -51,7 +52,7 @@ function M.normalize(value, defaults)
     result.stationid = math.floor(number(result.stationid, 1, 1, math.max(1, #result.stations)))
     result.musicid = math.floor(number(result.musicid, 1, 1, math.max(1, #result.music)))
     result.player.music_player = math.floor(number(result.player.music_player, 1, 1, 4))
-    result.player.volume = number(result.player.volume, 1, 0, 1)
+    result.player.volume = number(result.player.volume, 1, 0, M.MAX_VOLUME)
     if type(result.player.output_device) ~= 'string' or #result.player.output_device > 2048 then result.player.output_device = '' end
     local modes = {off = true, all = true, one = true}
     if not modes[result.player.repeat_mode] then result.player.repeat_mode = 'all' end
@@ -59,22 +60,12 @@ function M.normalize(value, defaults)
         if type(result.player[key]) ~= 'boolean' then result.player[key] = false end
     end
     if type(result.player.announce) ~= 'boolean' then result.player.announce = true end
-    if type(result.player.advance) ~= 'boolean' then result.player.advance = true end
-    result.hotkeys = {}
-    for _, name in ipairs({'play_pause', 'next', 'previous', 'volume_up', 'volume_down', 'mute'}) do
-        local bind = type(value.hotkeys) == 'table' and value.hotkeys[name] or nil
-        local keys, types = {}, {}
-        if type(bind) == 'table' and type(bind.Keys) == 'table' then
-            for i, key in ipairs(bind.Keys) do
-                if i > 4 then break end
-                if type(key) == 'number' and key >= 1 and key <= 255 and key == math.floor(key) then
-                    keys[#keys + 1] = key
-                end
-            end
-        end
-        for i = 1, #keys do types[i] = i == #keys and 'KeyPressed' or 'KeyDown' end
-        result.hotkeys[name] = {Keys = keys, Types = types, enabled = type(bind) ~= 'table' or bind.enabled ~= false}
+    -- Which source to bring back on startup; older files infer it from the tab.
+    local savedKind = type(value.player) == 'table' and value.player.last_kind
+    if savedKind ~= 'radio' and savedKind ~= 'music' then
+        result.player.last_kind = result.player.music_player == 1 and 'radio' or 'music'
     end
+    if type(result.player.advance) ~= 'boolean' then result.player.advance = true end
     for i = 1, 2 do result.imgui.pos[i] = number(result.imgui.pos[i], defaults.imgui.pos[i], -10000, 10000) end
     return result
 end
@@ -88,6 +79,8 @@ function M.isPlaylist(source)
     return ext == 'pls' or ext == 'm3u' or ext == 'm3u8'
 end
 
+-- An HLS media or master playlist is a stream in itself, played by BASSHLS from its URL.
+function M.isHls(body) return body:find('#EXT%-X%-') ~= nil end
 function M.playlist(body, base)
     local entries, indexed = {}, {}
     body = body:gsub('^\239\187\191', '')
@@ -292,9 +285,19 @@ function M.player(api, config)
     function p:canPlay()
         return self.focused or self.config.player.background_play == true
     end
-    function p:volume(value)
-        if value then self.config.player.volume = math.max(0, math.min(1, value)) end
+    -- A step (wheel, hotkey) stops at 100% before going over it, so a boost is
+    -- always a deliberate second step. Returns true when this change enters the
+    -- boost range for the first time since volume was last at or below 100%.
+    function p:volume(value, step)
+        if value then
+            if step and self.config.player.volume < 1 and value > 1 then value = 1 end
+            self.config.player.volume = math.max(0, math.min(M.MAX_VOLUME, value))
+        end
+        local entered = false
+        if self.config.player.volume <= 1 then self.boostWarned = false
+        elseif not self.boostWarned then self.boostWarned, entered = true, value ~= nil end
         if self.handle then self.api.volume(self.handle, self.config.player.muted and 0 or self.config.player.volume) end
+        return entered
     end
     function p:mute()
         self.config.player.muted = not self.config.player.muted
@@ -322,6 +325,7 @@ function M.player(api, config)
             if self.index then self.config[kind == 'radio' and 'stationid' or 'musicid'] = self.index end
             self.order = nil
         end
+        self.listRevision = (self.listRevision or 0) + 1
     end
     function p:refresh(skipRemember)
         if not self.handle then return end
@@ -350,7 +354,8 @@ function M.player(api, config)
             if self.config.player.announce ~= false and self.api.announce then self.api.announce(display) end
         end
     end
-    function p:play(kind, index, keepOrder)
+    -- `paused` opens the source but leaves it paused (restoring a paused session).
+    function p:play(kind, index, keepOrder, paused)
         self:stop()
         local list = self:list(kind)
         if #list == 0 then return end
@@ -358,7 +363,8 @@ function M.player(api, config)
         if not keepOrder or self.kind ~= kind then self.order = nil end
         self.kind, self.index, self.item = kind, index, list[index]
         self.config[kind == 'radio' and 'stationid' or 'musicid'] = index
-        self.config.player.stop, self.config.player.pause_play = false, true
+        self.config.player.stop, self.config.player.pause_play = false, not paused
+        self.config.player.last_kind = kind
         self.state, self.lastError, self.lastTitle = 'loading', nil, nil
         self.elapsed, self.duration, self.seekable = 0, 0, false
         self.metadata = {title = kind == 'radio' and self.item.name or M.basename(self.item.file), artist = '', station = ''}
@@ -409,13 +415,14 @@ function M.player(api, config)
             nextSource(1)
         end, valid)
     end
-    function p:step(delta, kind, automatic)
-        kind = kind or self.kind or 'radio'
+    -- Chooses the item after the current one under the repeat and shuffle rules,
+    -- advancing the shuffle order; false when playback should end there.
+    function p:nextIndex(delta, kind, automatic)
         local list = self:list(kind)
-        if #list == 0 then self:stop(); return end
+        if #list == 0 then return false end
         local index = self.config[kind == 'radio' and 'stationid' or 'musicid']
         local mode = self.config.player.repeat_mode or 'all'
-        if automatic and mode == 'one' then self:play(kind, index, true); return end
+        if automatic and mode == 'one' then return ((index - 1) % #list) + 1 end
         if self.config.player.shuffle then
             if not self.order or self.orderKind ~= kind then
                 local bag = {}
@@ -429,11 +436,11 @@ function M.player(api, config)
                 order.cursor = order.cursor + 1; chosen = order.history[order.cursor]
             else
                 if #order.bag == 0 then
-                    if mode == 'off' then self:stop(); self.state = 'ended'; return end
+                    if mode == 'off' then return false end
                     order.bag = {}
                     for i, item in ipairs(list) do order.bag[i] = item end
                     M.shuffle(order.bag)
-                    if #order.bag > 1 and order.bag[#order.bag] == self.item then
+                    if #order.bag > 1 and order.bag[#order.bag] == list[index] then
                         order.bag[1], order.bag[#order.bag] = order.bag[#order.bag], order.bag[1]
                     end
                 end
@@ -441,15 +448,65 @@ function M.player(api, config)
                 order.history[#order.history + 1], order.cursor = chosen, #order.history + 1
                 if #order.history > 200 then table.remove(order.history, 1); order.cursor = order.cursor - 1 end
             end
-            index = M.indexOf(list, chosen) or 1
-        else
-            index = index + delta
-            if mode == 'off' and index > #list then
-                self:stop(); self.state = 'ended'; return
-            end
-            if mode == 'off' and index < 1 then index = 1 end
+            return M.indexOf(list, chosen) or 1
         end
+        index = index + delta
+        if mode == 'off' and index > #list then return false end
+        if mode == 'off' and index < 1 then index = 1 end
+        return ((index - 1) % #list) + 1
+    end
+    function p:step(delta, kind, automatic)
+        kind = kind or self.kind or 'radio'
+        if #self:list(kind) == 0 then self:stop(); return end
+        local index = self:nextIndex(delta, kind, automatic)
+        if not index then self:stop(); self.state = 'ended'; return end
         self:play(kind, index, true)
+    end
+    -- The music that would follow on its own, for the background advancer that
+    -- keeps playing while the game loop is frozen (minimized). Simulated on a copy
+    -- of the shuffle order, so the live order is untouched.
+    function p:upcoming(count)
+        if self.kind ~= 'music' or not self.item then return {} end
+        local function copyOrder(order)
+            if not order then return nil end
+            local bag, history = {}, {}
+            for i, item in ipairs(order.bag) do bag[i] = item end
+            for i, item in ipairs(order.history) do history[i] = item end
+            return {bag = bag, history = history, cursor = order.cursor}
+        end
+        local savedOrder, savedKind, savedIndex = self.order, self.orderKind, self.config.musicid
+        self.order = copyOrder(savedOrder)
+        local list, items = self.config.music, {}
+        for _ = 1, count do
+            local index = self:nextIndex(1, 'music', true)
+            if not index then break end
+            items[#items + 1] = list[index]
+            self.config.musicid = index
+        end
+        self.order, self.orderKind, self.config.musicid = savedOrder, savedKind, savedIndex
+        return items
+    end
+    -- Takes over a stream the background advancer started: it is the step-th
+    -- upcoming item. Replays the live order that far so shuffle history stays
+    -- consistent, then trusts the item that actually played.
+    function p:adopt(handle, step, items)
+        local item = items[step]
+        local list = self.config.music
+        for _ = 1, step do
+            local index = self:nextIndex(1, 'music', true)
+            if not index then break end
+            self.config.musicid = index
+        end
+        self:release()
+        self.generation = self.generation + 1
+        self.kind, self.item, self.handle, self.state = 'music', item, handle, 'playing'
+        self.index = M.indexOf(list, item) or self.config.musicid
+        self.config.musicid = self.index
+        self.config.player.pause_play, self.config.player.stop = true, false
+        self.config.player.last_kind = 'music'
+        self.lastError, self.lastTitle = nil, nil
+        self:volume()
+        self:refresh()
     end
     function p:toggle(kind)
         if self.state == 'loading' then self.config.player.pause_play = not self.config.player.pause_play
@@ -476,11 +533,13 @@ function M.player(api, config)
         if not self.handle then return end
         self:refresh()
         if self.state == 'playing' and self.api.status(self.handle) == 'STOPPED' then
-            self:release(); self.state, self.config.player.pause_play = 'ended', false
+            -- Ended counts as stopped, so a restart does not reopen the finished track.
+            self:release(); self.state, self.config.player.pause_play, self.config.player.stop = 'ended', false, true
             local advance = self.config.player.advance ~= false
             if advance and self:canPlay() then self:step(1, nil, true) end
         end
     end
     return p
 end
+M._VERSION = '2.2.1'  -- versioned from radio 2.2.1, for the release manifest
 return M

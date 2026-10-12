@@ -37,13 +37,37 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## BASSFLAC
+## BASS
 
-`lib/radio/codecs/bassflac.dll` is BASSFLAC 2.4 by Un4seen Developments Ltd,
-an official add-on to the BASS library the game already ships, included
-unmodified. Its terms are in `lib/radio/codecs/bassflac.txt` ("BASSFLAC is free
-to use with BASS"); download provenance and hashes are in
-`lib/radio/codecs/SOURCE.json`.
+`lib/radio/bass/bass.dll` is BASS 2.4.18.3 (x86) by Un4seen Developments Ltd,
+included unmodified. Radio does not load it: SA-MP loads the game folder's own
+`bass.dll` first. It is copied over that file only when you ask (`/radio bass
+update`, or Settings > Playback), for the next start, and the stock file is
+kept as `bass.dll.bak` (`/radio bass restore` puts it back). BASS is free for
+non-commercial use; its terms are in `lib/radio/bass/bass.txt`, and download
+provenance and hashes in `lib/radio/bass/SOURCE.json`.
+
+## BASS add-ons
+
+The add-ons in `lib/radio/codecs/` are official Un4seen Developments Ltd
+add-ons to BASS, included unmodified; each is free to use with BASS, and each
+one's terms are in the `.txt` file of the same name. Download provenance and
+hashes are in `lib/radio/codecs/SOURCE.json`.
+
+| Add-on | File | Credits in its terms |
+|---|---|---|
+| BASSFLAC 2.4 | `bassflac.dll` | |
+| BASSHLS 2.4 | `basshls.dll` | |
+| BASSOPUS 2.4 | `bassopus.dll` | libOpus, Copyright 2001-2011 Xiph.Org, Skype Limited, Octasic, Jean-Marc Valin, Timothy B. Terriberry, CSIRO, Gregory Maxwell, Mark Borgerding, Erik de Castro Lopo |
+| BASSWEBM 2.4 | `basswebm.dll` | nestegg WebM demuxer, Copyright (c) 2010 Mozilla Foundation |
+
+## BASS_AAC
+
+`lib/radio/codecs/bass_aac.dll` is BASS_AAC 2.4, (c) 2002-2012 Sebastian
+Andersson, portions (c) 2006 M. Bakker, Nero AG; included unmodified. It is
+free to use and distribute under the GPL (`lib/radio/codecs/bass_aac.txt`; the
+licence text is `lib/radio/codecs/bass_aac-gpl.txt`). Commercial use needs a
+licence from Nero AG, and AAC patent licensing is Via Licensing's.
 
 ## libiconv
 

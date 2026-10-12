@@ -1,4 +1,4 @@
-# Radio 2.2.0
+# Radio 2.2.1
 
 Radio by akacross is a GPL-3.0 MoonLoader music and radio player for 32-bit
 LuaJIT, GTA San Andreas and SA-MP 0.3.7 on Windows or Wine/Proton. Install
@@ -42,11 +42,19 @@ without flags retain the existing behavior.
 
 `/radio`, `/stations` and `/music` toggle the settings window.
 
-The top **Now Playing** panel shows square music/radio artwork when available,
-otherwise a source-icon placeholder, alongside the title, artist or station,
-colored state pill, animated loading dots, seeking/live status and transport.
-Hover Failed for the last error. A station named `New station` uses its transmitted
-`icy-name` underneath the title when available.
+The top **Now Playing** panel is led by the square-cropped cover, or a disc/
+broadcast placeholder captioned No artwork, Loading artwork (with a sweeping bar)
+or Artwork unavailable. Beside it: a kicker naming the source and its position
+(`LOCAL MUSIC | 3 OF 12`), a fixed-width state pill, a large marquee title that
+rests at its start before scrolling, and the artist with album or station. Below
+that, seekable audio shows a slim progress track with elapsed and total times;
+live streams show a pulsing LIVE badge and listening time; loading, failed and
+stopped playback each get their own status line. Transport puts a large accent
+play/pause button between ghost previous/next, with shuffle/repeat tinted when
+on (repeat-one shows a 1 badge), then stop and ten-second skips (dimmed, never
+moved, when unseekable) and volume. Everything accent-coloured follows the
+**Interface → Accent** colour. Hover Failed for the last error. A station named `New station` uses its transmitted `icy-name`
+underneath the title when available.
 
 - Play/pause keeps the same channel and cursor. Stop frees it.
 - Previous restarts a seekable track after more than three elapsed seconds;
@@ -57,16 +65,29 @@ Hover Failed for the last error. A station named `New station` uses its transmit
   exhausted. Previous/Next can retrace that order. Repeat cycles **off → all →
   one**. All wraps; off ends at the last track; one repeats the current item on
   automatic end detection. Manual Next still changes tracks. **Automatically play
-  next** controls natural advancement independently of **Play on startup**.
-  Startup playback defaults off; automatic advancement defaults on.
-- Local music saves its resume position per normalized file path, independent of
-  settings autosave. Replaying a saved track resumes it; with Play on startup
-  enabled for Music, Radio selects the last played local track and resumes it.
-  Checkpoints are stored in `config/radio-resume.json`; radio streams are not
+  next** controls natural advancement and defaults on.
+- Radio comes back the way it was left, on startup and on Reload settings: if it
+  was playing, the last station or local track plays again; if it was paused, that
+  source opens paused (local music at its resume point); if it was stopped, or a
+  track ended without advancing, it stays stopped. A fresh install starts stopped.
+- Local music saves its resume position per normalized file path, in its own file
+  separate from the settings. Replaying a saved track resumes it, and a restored
+  music session picks the last played local track at its resume point.
+  Checkpoints are stored in `config/radio/resume.json`; radio streams are not
   checkpointed.
 - Volume controls Radio's channel only. The mute icon remembers the selected
   volume; unmute restores it. Hover the slider and use the wheel for 5% steps.
   Changing volume while muted updates the remembered level.
+- 100% plays at full scale, the same level as other players such as VLC. SA-MP
+  sets BASS's shared stream volume (`BASS_CONFIG_GVOL_STREAM`) from the game's
+  radio slider and BASS scales every stream by it (13% on one install), so Radio
+  divides that factor back out on its own channel and follows the slider when it
+  moves; the shared setting other streams use is never changed. `GAIN` in
+  `audio.lua` (default 1) scales the whole range. Volume can be boosted to 150%. The slider's tinted last third is the boost zone;
+  there the grab and readout change, and the extra amplification can distort. Crossing above 100% shows one
+  warning; it shows again only after volume returns to 100% or lower. Wheel and
+  hotkey steps stop at 100% before going over. A boost already saved in the
+  settings does not warn on load. MoonLoader fallback playback stays at 100%.
 
 Tabs:
 
@@ -94,11 +115,32 @@ Tabs:
 - **Folders:** add/edit/remove folders. Sync replaces discoveries; Merge adds
   discoveries. Clear library removes discoveries without deleting files or the
   queue. Discovery yields regularly and skips symlinks.
-- **Settings:** active backend, separate Play on startup and Automatically play
-  next toggles, HUD, title announcements, NoRadio,
-  volume, autosave, updates and optional hotkeys.
-- **Interface:** scale and Apply; Move controls/Done moving. Escape finishes
-  moving. Drag the HUD grip bar; its position is saved in `radio.imgui.pos`.
+- **Settings:** active backend, Automatically play next, HUD, title announcements, NoRadio,
+  volume, updates and optional hotkeys.
+- **Interface:** the window's UI scale and Apply; the **Player scale** (the
+  on-screen player's own size: the resolution factor times this slider, never
+  the UI scale - its own font face, re-baked when the drag ends); the Accent
+  colour (with a reset arrow once changed) that Radio's window, player and HUD
+  are themed from, the way autobind exposes its accent; **Player > Controls**,
+  below or above the title. Above, the player is anchored at its bottom-left
+  corner and grows upward; switching moves the saved anchor so it does not jump.
+  The player moves and resizes in the layout edit (Interface tab > Layout: Edit
+  layout for Radio, Edit all mods, or `/layout`): drag it from anywhere that is
+  not a control (a grip glyph shows it), scroll over it to set the Player scale;
+  its position is saved in `radio.imgui.pos`. While the settings window is open
+  or the layout is edited the player shows even with Show controls off, with
+  sample lines ("Station name", "Artist - Song title") when nothing is loaded.
+  **Player > Match refresh rate** (off by default): the player, and the
+  settings window while it sits open, redraw at the monitor's refresh rate
+  instead of 30 times a second, so the scrolling title and the progress bar
+  move smoothly on a fast screen.
+
+Every list (stations, library, albums, queue, history) uses one row layout:
+icons and text centred on the row, a title with a muted detail line, format and
+duration or counts on the right, and row actions pinned to the right edge. The
+playing or selected row gets a soft accent wash with an edge marker. Toolbars put
+the summary on the left and their icon actions on the right; empty lists explain
+what to do next; the footer leads with Save and keeps Close at the right.
 
 Queued paths are hidden from the Library immediately; removal makes them
 available again. Keys replace backslashes with slashes, remove trailing slashes
@@ -107,9 +149,11 @@ stays intact. Membership and album groups rebuild on library, queue or metadata
 changes; search results are cached by query, album and sort order. Enqueue deduplicates
 against the same keys, including Add all and Play next.
 
-The rounded translucent HUD includes a source icon, marquee title, thin progress
-bar or LIVE badge and transport icons. It accepts input only while chat, settings
-or Move controls is open; volume/mute appear on hover in that mode. During normal
+The rounded translucent HUD is two short lines: the source glyph and marquee
+title, then a state glyph, LIVE for stations and the artist or station, with a
+thin accent progress bar under seekable tracks. Small transport buttons appear
+in interactive mode; hovering shows mute and volume, which stay up while held. It accepts input only while chat or the
+settings window is open, or the layout is edited; volume/mute appear on hover in that mode. During normal
 play it has no mouse input and leaves the game cursor alone. Pause menu,
 scoreboard, hidden chat display and held F10 suppress it as before. Shared window
 layering, cursor ownership and Escape handling remain in use.
@@ -172,12 +216,21 @@ and resets that override afterward. Older BASS versions that reject the thread
 flag retain their existing timeout; the global timeout is never changed. A failed
 source reports its BASS error; it does not endlessly autoplay broken sources.
 
-The official x86 `codecs/bassflac.dll` is registered through `BASS_PluginLoad`
-before streams open, including direct file streams. An already-registered decoder
-is accepted on script reload. Registration remains process-wide until the game
-exits. See `codecs/SOURCE.json` for provenance/hashes and `codecs/bassflac.txt` for
-licensing. Recognized file extensions are MP3, MP4, WAV, M4A, FLAC, M4R, OGG, MP2,
-AMR, WMA, AAC and AIFF; recognition alone does not guarantee decoder support.
+The official x86 BASS add-ons in `codecs/` are registered through
+`BASS_PluginLoad` before streams open, so file and URL streams both use them:
+`bassflac.dll` (FLAC), `bassopus.dll` (Opus), `bass_aac.dll` (AAC/MP4 through
+FAAD2; Windows 7+ also decodes these itself, so it matters most under Wine),
+`basshls.dll` (HLS) and `basswebm.dll` (WebM/Matroska, using BASSOPUS for Opus
+tracks). An already-registered decoder is accepted on script reload, and a missing
+optional add-on is logged and skipped. Registration remains process-wide until the
+game exits. **Settings** lists the extra formats that loaded. See
+`codecs/SOURCE.json` for versions, download URLs and SHA-256 hashes, and each
+add-on's `.txt` for its licence. BASSOPUS, BASSHLS and BASSWEBM are free to use
+with BASS. BASS_AAC is distributed under the GPL (`bass_aac-gpl.txt`, GPLv2)
+without source in its package, and AAC patent licensing applies; review that
+before redistributing it. Recognized file extensions are MP3, MP4, WAV, M4A,
+FLAC, M4R, OGG, OPUS, WEBM, MKA, MP2, AMR, WMA, AAC and AIFF; recognition alone
+does not guarantee decoder support. MP4/iTunes tags are read like Ogg comments.
 Local Windows/Wine paths are converted to backslashes. Use a Wine-visible path
 such as `Z:\mnt\data\Music` for `/mnt/data/Music`; URLs are passed byte-for-byte.
 
@@ -205,8 +258,11 @@ picture type 3 (front cover), then looks beside the audio for `cover.jpg`,
 `front.jpeg` or `front.png`. Embedded data is limited to 8 MiB of scanned tags;
 decoded image files are limited to 5 MiB, 4096 pixels per side and 12 million
 pixels. Corrupt and unsupported images fall back to the source icon. The renderer
-uses the shared asynchronous texture loader; file reads happen on a lane and D3D
-texture creation/release stays on the ImGui render callback. At most one current
+uses the shared asynchronous texture loader; file reads happen on a lane, and so
+does decoding (2.2.1, `decode`: WIC decodes the JPEG/PNG and box-filters it to 256 px,
+or 512 at large UI scales, handed over as a DDS - D3DX decoding it on the render
+thread took ~157 ms per new cover). D3D texture creation/release stays on the ImGui
+render callback and takes under a millisecond. At most one current
 artwork texture is retained, and source changes discard old-generation results.
 Original audio and image files are never rewritten.
 
@@ -230,26 +286,34 @@ BASS reference: [URL creation](https://www.un4seen.com/doc/bass/BASS_StreamCreat
 
 ## Configuration and compatibility
 
-Existing JSON-in-`config/radio.ini` files load without migration or loss of their
-queue, stations, folders and established preferences. New fields are type checked:
+Settings live in the shared `akacross.config` set `config/radio/`:
+`settings.json` (everything below), `interface.json` (UI scale, settings-window
+position, accent), `keybinds.json` (the hotkeys, moved once from `settings.json`
+by layout 2), `update.json` (the shared release) and `resume.json` (music
+resume points). On the first run
+without them, Radio 2.2's `config/radio.ini` and `config/radio-resume.json` (or
+their `.bak`) are migrated into it with their queue, stations, folders and
+preferences intact; the old files are left as they were. New fields are type checked:
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `player.autoplay` | `false` | Play the saved source on startup or settings reload |
+| `player.stop`, `player.pause_play` | stopped | The last playback state, restored on startup and Reload |
+| `player.last_kind` | `"radio"` | The last source (`"radio"` or `"music"`); older files infer it from the tab |
 | `player.advance` | `true` | Automatically play the next item when playback ends |
 | `player.background_play` | `false` | Keep playback and automatic advancement active while the game is unfocused |
 | `player.muted` | `false` | Mute without overwriting `player.volume` |
 | `player.announce` | `true` | Notifications on changed radio titles |
 | `player.repeat_mode` | `"all"` | `"off"`, `"all"`, or `"one"` |
 | `player.shuffle` | `false` | Shuffled playback order |
-| `hotkeys` | six unbound records | `play_pause`, `next`, `previous`, `volume_up`, `volume_down`, `mute` |
+| `hotkeys` (`keybinds.json`) | six unbound records, plus Menu | `play_pause`, `next`, `previous`, `volume_up`, `volume_down`, `mute` |
 
 Each hotkey record contains `Keys` (up to four virtual-key numbers), `Types`
 (held modifiers followed by `KeyPressed`) and boolean `enabled` (default true).
 For example, Ctrl+M mute is `{"Keys":[17,77],"Types":["KeyDown","KeyPressed"],"enabled":true}`.
-`player.volume` remains a clamped 0–1 number. Existing `player.autoplay` preferences
-are preserved; a missing `player.advance` defaults on. Saved `pause_play`/`stop`
-flags no longer override the startup toggle. Session history, search text,
+`player.volume` is the slider level, clamped 0–1.5 (1 is 100%, above is boost);
+the BASS channel plays it at `GAIN` times that level. The old `player.autoplay`
+toggle is gone: the saved `stop`/`pause_play` state decides what comes back. A
+missing `player.advance` defaults on. Session history, search text,
 shuffle history, decoded tags and learned durations are not persisted.
 
 `player.music_player` retains its 1–4 values: Stations=1, Library=2, Queue=3,
@@ -259,11 +323,20 @@ music for initial playback. Once playing, transport follows the playing source
 regardless of which tab is open. The persisted `musicid`/`stationid` and player
 index follow the active item through reordering.
 
-Save stages `.tmp`, retains `.bak` and restores the backup if replacement fails.
-Load can recover from `.bak` when the main file is absent/corrupt; Save restores
-the main file after recovery. Autosave remains opt-in and saves on unload.
-`config/radio/interface.json` still owns `uiScale` and the settings-window position
-through `akacross.config`; Save/Reload/Reset handle both settings stores.
+Saving goes through the shared runtime (`akacross.config` 0.3.0 over the
+`carbJsonConfig` fork 0.1.2), so it behaves like every other akacross mod: a save
+writes `<file>.tmp`, keeps the previous file as `<file>.bak` and then moves the
+new one into place; a missing, empty or corrupt file loads from its `.bak`. Saved
+lists replace the defaults through each entry's clear hook. Settings and interface
+preferences save themselves through the set's dirty saving: about once a second
+it compares what a save would write with what was last loaded or saved, and
+writes two seconds after changes stop, from any source (controls, playback, queue
+edits, hotkeys, drag and drop). Pending changes are written on unload and before
+an update; Save writes immediately. Resume points save on their own five-second
+schedule. A file that cannot be read even from its `.bak` is never written over:
+Radio says so, keeps defaults for the session and leaves the file for you to fix
+or delete. The old `autosave` setting is gone. Save/Reload/Reset cover settings
+and interface preferences.
 
 The NoRadio patch at 5159328 retains its expected-instruction check and restores
 only Radio's owned change on unload. SA-MP server audio is blocked while Radio
@@ -272,15 +345,32 @@ pauses playback by default; focus gain resumes only playback paused by focus los
 Enable **Settings → Background play** to keep audio and automatic track advancement
 active while unfocused, including stations that finish connecting after alt-tab.
 Changing this option immediately reconciles a focus-induced pause. Manual pause
-stays paused. Shutdown disables rendering/cursor ownership, cancels pending
+stays paused.
+
+While GTA's window is in the background its main loop only sleeps (the WinMain
+check at 0x748A89), so Radio's own end-of-track check stops with it; so does the
+pause menu's frozen script thread. A background lane therefore watches local
+music: it holds the next tracks precomputed under the current repeat and shuffle
+rules, and only when the game thread's heartbeat has been silent for 1.5 seconds
+and the current track has ended does it start the next file itself, on the same
+output device and volume. On waking, Radio adopts the stream that is playing and
+carries on as normal. A `busy` flag plus a heartbeat re-check means the game and
+the lane can never both start a track. The lane frees only streams it created
+(including on unload); it never touches the stream the game owns. Radio stations
+and MoonLoader fallback playback are not covered. Up to 200 upcoming tracks are
+covered per hand-off. Shutdown disables rendering/cursor ownership, cancels pending
 work, releases playback and restores NoRadio.
 
-The update endpoint remains `https://raw.githubusercontent.com/akacross/radio/main/`.
-The existing staged, syntax-checked entry-script updater and backup behavior are
-unchanged. Playlist/update downloads use the existing 30-second download timeout;
+Updates use the shared `akacross.updater` against
+`https://gitlab.com/akacross/radio/-/raw/main/` (`radio.txt`, then `radio.lua`): the
+new script is staged, must parse, and only then replaces the live one, with
+pending settings and resume points written first. Radio has no update prompt, so a
+newer version found by Check for updates or Auto-update installs straight away.
+Playlist downloads use the existing 30-second download timeout;
 this does not change BASS configuration. Install the matching module directory
 when deploying this release. PLS and ordinary M3U/M3U8 playlists resolve nested
-stream URLs; HLS segment playlists remain unsupported.
+stream URLs. An HLS playlist (one with `#EXT-X-` tags, media or master) is a stream
+itself: its URL is opened directly and BASSHLS plays it.
 
 ## Verification
 
@@ -333,9 +423,9 @@ In-game verification still required:
 7. Reload mid-playback and while a station connects; confirm no old audio continues.
 8. Enable Background play and alt-tab: audio and automatic advancement continue.
    Disable it: focus loss pauses playback again. Manual pauses remain paused.
-9. Disable Play on startup and enable Automatically play next. Reload: playback
-   stays stopped. Start a queued track and let it end: the next track plays.
-   Disable Automatically play next and repeat: playback ends without advancing.
+9. Quit while playing, paused and stopped in turn: each comes back the same way.
+   With Automatically play next on, a queued track that ends plays the next; with
+   it off, playback ends without advancing and the next launch stays stopped.
 
 `test/flac_probe.c` remains the optional standalone x86 decoder diagnostic.
 It initializes only its own test process, compares FLAC decoding before/after
@@ -352,7 +442,12 @@ Run from the MoonLoader directory, substituting your MoonDev checkout path:
 MOONDEV_ML_DIR="$PWD" /path/to/moondev/moondev "$PWD/lib/radio/test/ui_preview.lua"
 ```
 
-`RADIO_PREVIEW_TAB=settings|library|queue` chooses the initial tab;
+`RADIO_PREVIEW_TAB=settings|library|queue|stations` chooses the initial tab;
+`RADIO_PREVIEW_KIND=radio` shows a live station; `RADIO_PREVIEW_STATE=paused|
+loading|failed|stopped` shows that player state; `RADIO_PREVIEW_HUD=1` shows the
+HUD, `RADIO_PREVIEW_MENU=0` leaves the settings window closed and
+`RADIO_PREVIEW_ACCENT=3ACFDE` previews an accent; `RADIO_PREVIEW_EMPTY=1` empties
+every list to show the empty states;
 `RADIO_PREVIEW_SCALE=0.9` chooses the interface scale. Set
 `RADIO_PREVIEW_ARTWORK=present|missing|loading|invalid` to inspect the real texture,
 fallback, loading and decode-failure states. MoonDev's
@@ -406,13 +501,30 @@ listing, including the `00-*.jpg` covers in the Rabbit in the Moon collection.
 The artwork panel fits its image inside the available area without scrollbars.
 
 Settings → Audio output lists BASS output devices; Refresh rescans them. Available
-means enabled and already initialized by the game/MoonLoader. Selection moves only
+means enabled: SA-MP initializes only BASS's virtual "Default" device (labelled as
+following the system output - switching outputs in the desktop moves it), so a
+chosen real device is initialized on demand (`BASS_Init`), and the game thread's
+current BASS device is put back at once so SA-MP's own streams stay on Default
+(2.2.1; before, every real device read as unavailable). Selection moves only
 Radio's direct BASS channel, preserving its position, volume and play/pause state.
 `player.output_device` stores the device driver identifier (name fallback); an empty
 string selects Automatic. Save retains the preference. Future channels apply it;
 unavailable saved devices leave playback on its usable output and log a warning.
-MoonLoader fallback cannot switch output through this control. Uninitialized
-outputs are shown as unavailable: Radio continues to avoid BASS_Init/BASS_Free.
+MoonLoader fallback cannot switch output through this control. Only disabled or
+disconnected outputs are shown as unavailable. Radio never calls BASS_Free: a
+device it initialized stays open until the game exits.
+
+**SA-MP's own BASS.** samp.dll imports `bass.dll` from the game folder and loads
+it before any script runs; stock SA-MP ships BASS 2.4.7.0 (2010). All five add-ons
+load on it, but BASSHLS and BASSWEBM recommend 2.4.13 or later. Radio carries the
+current official BASS (2.4.18.3, `lib/radio/bass/`, licence `bass.txt`, hashes in
+`SOURCE.json`) and installs it over the game's only when you ask:
+`/radio bass` shows the version SA-MP runs and what is available,
+`/radio bass update` (or Settings > Playback > Update) replaces the game's
+`bass.dll` for the next start and keeps the stock file as `bass.dll.bak`, and
+`/radio bass restore` puts it back. A loaded DLL cannot be overwritten, only
+renamed, so nothing changes until the game restarts. Radio says once per outdated
+version that an update exists. The logic is the shared `akacross.bass`.
 
 Regression checks cover in-game texture readiness, cover paths, failed lookup
 generations, output selection and preference validation. A standalone Wine probe

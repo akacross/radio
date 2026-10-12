@@ -71,4 +71,5 @@ function M.new()
     end
     return self
 end
+M._VERSION = '2.2.1'  -- versioned from radio 2.2.1, for the release manifest
 return M

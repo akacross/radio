@@ -1,0 +1,12 @@
+{
+  "note": "Official Un4seen BASS 2.4, the x86 bass.dll extracted unmodified. NOT loaded by Radio: SA-MP's samp.dll loads the game folder's bass.dll (stock 2.4.7.0) before any script runs. akacross.bass installs this file over it only when the player asks (/radio bass update or Settings > Playback), for the next start, keeping the stock file as bass.dll.bak.",
+  "name": "BASS",
+  "file": "bass.dll",
+  "license": "bass.txt",
+  "terms": "BASS is free for non-commercial use (bass.txt).",
+  "url": "https://www.un4seen.com/files/bass24.zip",
+  "version": "2.4.18.3",
+  "architecture": "x86",
+  "archive_sha256": "3a03ec9a33d0f4f9d167660da51c8bb1432e8977496995455ab137277d69636e",
+  "dll_sha256": "ce5e97630cf4e1ef12a9afad785683414b7504efc443766333360ad2ed142eba"
+}

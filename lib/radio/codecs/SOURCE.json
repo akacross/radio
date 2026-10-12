@@ -1,7 +1,62 @@
 {
-  "url": "https://www.un4seen.com/files/bassflac24.zip",
-  "version": "2.4.6.1",
-  "architecture": "x86",
-  "archive_sha256": "147280210f62a80e52094e1822e73a16fd3b1a8c9c857c24dcca7dcfcb4ffa14",
-  "dll_sha256": "7ec6ea05e8fb0bd2f828f08098d913caa1cb53dae4e895cd3274b70148d4c19a"
+  "note": "Official Un4seen BASS add-ons, x86 DLLs extracted unmodified. Loaded with BASS_PluginLoad into SA-MP's bass.dll; they need BASS 2.4 (stock SA-MP ships 2.4.7.0, on which all five load; BASSHLS and BASSWEBM recommend 2.4.13 or later - lib/radio/bass/ carries a current BASS the player can install, see akacross.bass).",
+  "plugins": [
+    {
+      "name": "BASSFLAC",
+      "file": "bassflac.dll",
+      "license": "bassflac.txt",
+      "url": "https://www.un4seen.com/files/bassflac24.zip",
+      "version": "2.4.6.1",
+      "architecture": "x86",
+      "archive_sha256": "147280210f62a80e52094e1822e73a16fd3b1a8c9c857c24dcca7dcfcb4ffa14",
+      "dll_sha256": "7ec6ea05e8fb0bd2f828f08098d913caa1cb53dae4e895cd3274b70148d4c19a"
+    },
+    {
+      "name": "BASSOPUS",
+      "file": "bassopus.dll",
+      "license": "bassopus.txt",
+      "terms": "Free to use with BASS (bassopus.txt); Opus decoding based on libOpus.",
+      "url": "https://www.un4seen.com/files/bassopus24.zip",
+      "version": "2.4.3.3",
+      "architecture": "x86",
+      "archive_sha256": "1fb6e033289ea968ca1fd02dea154a2e5d06bb9c2e33cdeda277e63084d9ad20",
+      "dll_sha256": "38e7f1e913532b9560a659cc2636e76d8a90504b21c824b391f379552508469c"
+    },
+    {
+      "name": "BASS_AAC",
+      "file": "bass_aac.dll",
+      "license": [
+        "bass_aac.txt",
+        "bass_aac-gpl.txt"
+      ],
+      "terms": "GPL (FAAD2), see bass_aac.txt and bass_aac-gpl.txt; no source in the package; AAC patent licensing applies.",
+      "url": "https://www.un4seen.com/files/z/2/bass_aac24.zip",
+      "version": "2.4.7.2",
+      "architecture": "x86",
+      "archive_sha256": "30439533789e2c6ab6084f81013ce9265b70581289c70e18dfc41023b7f6fde3",
+      "dll_sha256": "b25b8d5d580827e2f9be781ab1bcb34f36db564c07c045783deec038c24211c1"
+    },
+    {
+      "name": "BASSHLS",
+      "file": "basshls.dll",
+      "license": "basshls.txt",
+      "terms": "Free to use with BASS (basshls.txt).",
+      "url": "https://www.un4seen.com/files/basshls24.zip",
+      "version": "2.4.5",
+      "architecture": "x86",
+      "archive_sha256": "7531bc714dde5a996d1c106b6f7ad08103611de05bd38423d46a01711af7e574",
+      "dll_sha256": "509ac59d77e094f6e70a1202a050534b1d128d0b822af0bc7600200ee6534530"
+    },
+    {
+      "name": "BASSWEBM",
+      "file": "basswebm.dll",
+      "license": "basswebm.txt",
+      "terms": "Free to use with BASS (basswebm.txt); needs BASSOPUS for Opus tracks.",
+      "url": "https://www.un4seen.com/files/basswebm24.zip",
+      "version": "2.4.2",
+      "architecture": "x86",
+      "archive_sha256": "32e4867cf259704245de14404ce11d5f3ba787a2629ef3e0679b77657576b971",
+      "dll_sha256": "302ba53c5e79ad0ec4374db2b96796160ef37f1797b028de66632e547d3fb01a"
+    }
+  ]
 }
