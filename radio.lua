@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 script_name("radio")
 script_description("Music and internet-radio player: your local library and stations on their own channel, with an on-screen HUD and hotkeys.")
-script_version("2.2.1")
+script_version("2.2.2")
 script_authors("akacross")
 script_url("https://gitlab.com/akacross/radio")
 
@@ -59,7 +59,7 @@ local OWN_FILES = {
     'akacross/hotkeys.lua', 'akacross/imgui_funcs.lua', 'akacross/interface.lua',
     'akacross/keybinds.lua', 'akacross/log.lua', 'akacross/notifications.lua',
     'akacross/overlay_client.lua', 'akacross/scale.lua', 'akacross/style.lua',
-    'akacross/textures.lua', 'akacross/updater.lua', 'akacross/window.lua', 'radio/artwork.lua',
+    'akacross/textures.lua', 'akacross/updater.lua', 'akacross/window.lua', 'akacross/omp_browser.lua', 'radio/artwork.lua',
     'radio/audio.lua', 'radio/catalog.lua', 'radio/core.lua', 'radio/ui.lua',
     'akacross/app.lua',
     'akacross/update_ui.lua',
@@ -858,6 +858,9 @@ end
 -- The in-game changelog (META-4), newest first: /radio version and the
 -- "updated to" notice read it. Player-facing lines only.
 local CHANGELOG = {
+    ["2.2.2"] = {
+        "Hidden while open.mp's in-game server browser (F9) is open, so nothing draws over it; it comes back when the browser closes.",
+    },
     ["2.2.1"] = {
         "A missing or damaged file is repaired from this version's own copy, never a newer one. A missing library used to stop it with an error.",
         "Hotkeys move to keybinds.json (yours are carried over) and work with mouse buttons.",

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.2 - 2026-10-14
+
+Shared-runtime catch-up: the player and its menus stay out of the way of open.mp's in-game server browser.
+
+- **The player and the settings window hide while open.mp's in-game server browser (F9) is open**, instead of drawing over it, and come back when the browser closes. Without open.mp nothing changes.
+
 ## 2.2.1 - 2026-10-11
 
 The player has its own size and moves while you edit the layout, cover art loads in the background, and SA-MP's audio library can be updated on request.
