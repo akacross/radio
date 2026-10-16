@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.3 - 2026-10-16
+
+Shared-runtime catch-up: the player and its menus hide under open.mp launcher 1.7's in-game server browser too, and the player costs less per frame.
+
+- **The player and the settings window hide while open.mp's in-game server browser (F9) is open, with open.mp launcher 1.7 too.** The launcher's updated client was not recognised, so they drew over the browser again. Without open.mp nothing changes.
+- **Uses a little less time per frame while it is on screen**: the game's chat, dialog and pause state is checked up to ten times a second instead of every frame, and still every frame while a menu is open.
+
 ## 2.2.2 - 2026-10-14
 
 Shared-runtime catch-up: the player and its menus stay out of the way of open.mp's in-game server browser.
