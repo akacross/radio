@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 script_name("radio")
 script_description("Music and internet-radio player: your local library and stations on their own channel, with an on-screen HUD and hotkeys.")
-script_version("2.2.3")
+script_version("2.2.4")
 script_authors("akacross")
 script_url("https://gitlab.com/akacross/radio")
 
@@ -49,122 +49,107 @@ local DEPENDENCIES = {
     {name = 'akacross.bass',    var = 'bassM', required = false},   -- SA-MP's bass.dll: status and the opt-in upgrade
 }
 
--- Self-heal list: every file of the release closure that is ours to serve,
--- fetched by deps when absent (lib/akacross/test/entry_check.lua checks it is
--- complete). Third-party libraries are not ours to redistribute and stay out.
--- Not DEPENDENCIES, whose order is the require sequence.
-local OWN_FILES = {
-    'akacross/carbJsonConfig.lua', 'akacross/chat.lua', 'akacross/config.lua',
-    'akacross/cursor.lua', 'akacross/deps.lua', 'akacross/font_atlas.lua', 'akacross/hash.lua',
-    'akacross/hotkeys.lua', 'akacross/imgui_funcs.lua', 'akacross/interface.lua',
-    'akacross/keybinds.lua', 'akacross/log.lua', 'akacross/notifications.lua',
-    'akacross/overlay_client.lua', 'akacross/scale.lua', 'akacross/style.lua',
-    'akacross/textures.lua', 'akacross/updater.lua', 'akacross/window.lua', 'akacross/omp_browser.lua', 'radio/artwork.lua',
-    'radio/audio.lua', 'radio/catalog.lua', 'radio/core.lua', 'radio/ui.lua',
-    'akacross/app.lua',
-    'akacross/update_ui.lua',
-    'akacross/claims.lua',
-    'akacross/commands.lua',
-    'akacross/perf.lua', 'akacross/perf_host.lua',   -- /perf, every mod at once
-    'akacross/bass.lua',   -- SA-MP's bass.dll: status and the opt-in upgrade
-}
-
 -- ---------------------------------------------------------------------------
 -- Bootstrap (BOOT-2/3): the same bytes in every mod - only the identity locals
--- (MOD_ID, REPO_URL, RELEASE_REF), DEPENDENCIES and OWN_FILES above it differ.
+-- (MOD_ID, REPO_URL, RELEASE_REF) and DEPENDENCIES above it differ. All it can
+-- leave to the shared runtime is deps.boot (sync this release's manifest,
+-- repair, load); what stays here fetches lib/akacross/deps.lua itself when it
+-- is missing or too old to boot. Natives only: it repairs what it would import.
 -- lib/akacross/test/entry_check.lua fails any entry whose copy has drifted.
 -- ---------------------------------------------------------------------------
-
--- Pinned to THIS release's tag, never a branch. A repair restores the bytes the
--- installed version shipped; fetching a missing file from main would install
--- newer code nobody asked for, which is an update - and updates are offered,
--- never pushed.
-local LIB_URL = REPO_URL .. '/-/raw/' .. RELEASE_REF .. '/lib/'
-
--- Stage zero: fetch deps.lua itself when it is the file that is missing or too
--- old to run deps.prepare. Natives only - it repairs the thing it would import.
 local function bootstrapDeps()
-    if type(lua_thread) ~= 'table' or type(downloadUrlToFile) ~= 'function' then
-        return false
-    end
-    local path = getWorkingDirectory() .. '\\lib\\akacross\\deps.lua'
-    local probe = io.open(path, 'rb')
-    local text = probe and probe:read('*a') or ''
-    if probe then probe:close() end
-    if text:find('function deps.prepare', 1, true) then return false end
-    if #text > 0 then
-        -- an old copy is replaced at most once per version: a tag still
-        -- serving it must not be refetched every launch
-        local markerDir = getWorkingDirectory() .. '\\config\\' .. MOD_ID
-        local mf = io.open(markerDir .. '\\.depsboot', 'rb')
-        local seen = mf and mf:read('*a')
-        if mf then mf:close() end
-        if seen == scriptVersion then return false end
-        createDirectory(markerDir)
-        mf = io.open(markerDir .. '\\.depsboot', 'wb')
-        if mf then mf:write(scriptVersion); mf:close() end
-    end
+    if type(lua_thread) ~= 'table' or type(downloadUrlToFile) ~= 'function' then return false end
+    local wd = getWorkingDirectory()
+    local path = wd .. '\\lib\\akacross\\deps.lua'
+    local f = io.open(path, 'rb')
+    local text = f and f:read('*a') or ''
+    if f then f:close() end
+    if text:find('function deps.boot', 1, true) then return false end
 
-    print('[' .. shortName:upper() .. '] lib/akacross/deps.lua is ' .. (#text > 0 and 'too old' or 'missing') .. ' - fetching it, then repairing the rest')
-    createDirectory(getWorkingDirectory() .. '\\lib')
-    createDirectory(getWorkingDirectory() .. '\\lib\\akacross')
-    local staging = path .. '.new'
-    os.remove(staging)
-    downloadUrlToFile(LIB_URL .. 'akacross/deps.lua', staging, function(_, status)
-        if status == 6 then
+    -- this release's manifest, for THIS version only: it names deps.lua's URL
+    -- (the shared runtime's tag the release was built with)
+    local function manifestAt(file)
+        local h = io.open(file, 'rb')
+        local chunk = h and loadstring(h:read('*a') or '')
+        if h then h:close() end
+        if not chunk then return nil end
+        local ok, m = pcall(setfenv(chunk, {}))
+        return ok and type(m) == 'table' and m.version == scriptVersion and type(m.files) == 'table' and m or nil
+    end
+    -- download, prove it, install, reload
+    local function fetch(url, target, proven)
+        local staging = target .. '.new'
+        createDirectory(target:match('^(.*)\\'))
+        os.remove(staging)
+        downloadUrlToFile(url, staging, function(_, status)
+            if status ~= 6 then return end
             lua_thread.create(function()
                 wait(750)   -- status 6 fires before the handle closes
-                if not loadfile(staging) then os.remove(staging) return end
-                os.remove(path)
-                if not os.rename(staging, path) then
+                if not proven(staging) then os.remove(staging) return end
+                os.remove(target)
+                if not os.rename(staging, target) then
                     -- Wine/Windows: rename fails while any handle is open
                     local src = io.open(staging, 'rb')
-                    local dst = src and io.open(path, 'wb')
+                    local dst = src and io.open(target, 'wb')
                     if dst then dst:write(src:read('*a')); dst:close() end
                     if src then src:close() end
                     os.remove(staging)
                 end
                 thisScriptRef:reload()
             end)
-        end
-    end)
+        end)
+    end
+
+    local say = '[' .. shortName:upper() .. '] lib/akacross/deps.lua is ' .. (#text > 0 and 'too old' or 'missing')
+    local manifestPath = wd .. '\\lib\\' .. MOD_ID .. '\\manifest.lua'
+    local m = manifestAt(manifestPath)
+    if not m then
+        print(say .. " - fetching this release's manifest to find it")
+        fetch(REPO_URL .. '/-/raw/' .. RELEASE_REF .. '/lib/' .. MOD_ID .. '/manifest.lua', manifestPath, manifestAt)
+        return true
+    end
+    local spec = m.files['akacross/deps.lua']
+    local url = type(spec) == 'table' and type(spec.url) == 'string' and spec.url:find('^https://') and spec.url
+    if not url then return false end
+    if #text > 0 then
+        -- an old copy is replaced at most once per version: a tag still
+        -- serving it must not be refetched every launch
+        local marker = wd .. '\\config\\' .. MOD_ID .. '\\.depsboot'
+        local mf = io.open(marker, 'rb')
+        local seen = mf and mf:read('*a')
+        if mf then mf:close() end
+        if seen == scriptVersion then return false end
+        createDirectory(wd .. '\\config\\' .. MOD_ID)
+        mf = io.open(marker, 'wb')
+        if mf then mf:write(scriptVersion); mf:close() end
+    end
+    print(say .. ' - fetching it, then repairing the rest')
+    fetch(url, path, function(file) return loadfile(file) ~= nil end)
     return true
 end
-
 if bootstrapDeps() then
     function main() wait(-1) end
     return
 end
 
--- Everything after stage zero is deps.prepare: sync against this release's
--- manifest (fetched once when absent), self-heal missing files, then load
--- DEPENDENCIES in order. `repairing` means a download is under way and the
--- script reloads when it lands, so this instance parks.
+-- deps.boot: sync against this release's manifest (fetched once when absent),
+-- repair what is missing, then load DEPENDENCIES in order. `repairing` means a
+-- download is under way and the script reloads when it lands, so this
+-- instance parks; a failed load has printed what is missing and installed a
+-- main() that repeats it in chat - a module cannot end the chunk that called it.
 local okDeps, deps = pcall(require, 'akacross.deps')
-if not (okDeps and type(deps) == 'table' and deps.prepare) then
+if not (okDeps and type(deps) == 'table' and deps.boot) then
     print('[' .. shortName:upper() .. '] cannot start - lib/akacross/deps.lua is unavailable')
     return
 end
-local modules, depReport, repairing = deps.prepare{
-    label        = shortName:upper(),
-    mod          = MOD_ID,
-    version      = scriptVersion,
-    manifestUrls = {   -- this version's manifest only; deps rejects any other version
-        LIB_URL .. MOD_ID .. '/manifest.lua',
-    },
-    files        = OWN_FILES,
-    baseUrl      = LIB_URL,
-    markerDir    = getWorkingDirectory() .. '\\config\\' .. MOD_ID,
-    reinstallUrl = REPO_URL .. '/-/releases',
-    reload       = function() thisScriptRef:reload() end,
-    dependencies = DEPENDENCIES,
+local modules, depReport, repairing = deps.boot{
+    mod = MOD_ID, repo = REPO_URL, ref = RELEASE_REF, version = scriptVersion,
+    label = shortName:upper(), script = thisScriptRef, dependencies = DEPENDENCIES,
 }
 if repairing then
     function main() wait(-1) end
     return
 end
--- deps.load has already printed what is missing and installed a main() that
--- repeats it in chat; a module cannot abort the chunk that required it.
 if not depReport.ok then return end
 
 local ml       = modules.ml
@@ -275,10 +260,8 @@ local function readFile(path, limit)
 end
 
 -- Settings, interface preferences and resume points are one akacross.config set
--- under config/radio/, shared with the other akacross mods: staged saves that
--- keep a .bak, recovery from it, and dirty saving a moment after any change.
--- The hotkeys, in config/radio/keybinds.json since 2.2.1 (settings.json held
--- them before; migrated below). Unbound until the player binds them.
+-- under config/radio/ (staged saves with a .bak, recovery, dirty saving). The
+-- hotkeys are in config/radio/keybinds.json, unbound until the player binds them.
 local BIND_ROWS = {
     {key = 'play_pause', label = 'Play / pause', trigger = 'KeyPressed'},
     {key = 'next', label = 'Next', trigger = 'KeyPressed'},
@@ -376,14 +359,11 @@ local function loadSettings()
     return true
 end
 
---[[
-    SA-MP's own bass.dll (akacross.bass). Stock SA-MP runs BASS 2.4.7.0
-    (2010); Radio ships a current BASS beside its add-ons (lib/radio/bass/,
-    SOURCE.json there) and installs it over the game's only when the player
-    asks - /radio bass update or Settings - for the next start, keeping the
-    stock file as bass.dll.bak (/radio bass restore). The status reads files,
-    so it is cached until an action or a Refresh.
-]]
+-- SA-MP's own bass.dll (akacross.bass): stock SA-MP runs BASS 2.4.7.0. Radio
+-- ships a current BASS (lib/radio/bass/, SOURCE.json there) and installs it only
+-- when the player asks (/radio bass update or Settings), for the next start,
+-- keeping the stock file as bass.dll.bak (/radio bass restore). The status reads
+-- files, so it is cached until an action or a Refresh.
 local BASS_UPGRADE = {
     path = getWorkingDirectory() .. '\\lib\\radio\\bass\\bass.dll',
     sha256 = 'ce5e97630cf4e1ef12a9afad785683414b7504efc443766333360ad2ed142eba',
@@ -506,7 +486,7 @@ end
 
 local function toggleGameRadio(enabled)
     claimSet:want('game.radio', enabled)
-    -- Preserve the original instruction, and only patch the version used by the old mod.
+    -- 0x4EB9A0: patched only over the stock instruction, which is kept for the restore
     if not enabled and not patchOriginal then return end
     local address = 5159328
     local current = mem.read(address, 4, false)
@@ -852,44 +832,10 @@ local function applySettings()
     restorePlayback(saved)
 end
 
--- The release (akacross.updater): the offer-only flow every mod shares. Until
--- 2.2.1 Radio installed a newer release the moment a check found one; now it
--- offers it like every mod, and /radio update installs.
--- The in-game changelog (META-4), newest first: /radio version and the
--- "updated to" notice read it. Player-facing lines only.
-local CHANGELOG = {
-    ["2.2.3"] = {
-        "Hides under open.mp's in-game server browser (F9) again with open.mp launcher 1.7, whose updated client it did not recognise.",
-        "Uses a little less time per frame while it is on screen: the game's chat, dialog and pause state is checked up to ten times a second instead of every frame (still every frame while a menu is open).",
-    },
-    ["2.2.2"] = {
-        "Hidden while open.mp's in-game server browser (F9) is open, so nothing draws over it; it comes back when the browser closes.",
-    },
-    ["2.2.1"] = {
-        "A missing or damaged file is repaired from this version's own copy, never a newer one. A missing library used to stop it with an error.",
-        "Hotkeys move to keybinds.json (yours are carried over) and work with mouse buttons.",
-        "/radio log chooses what reaches chat.",
-        "No Radio and autobind's No Radio no longer undo each other.",
-        "A Menu key you can bind to open this window (unbound by default).",
-        "Updates are offered, never installed on their own: Interface tab > Updates shows what an update would download, and /radio update installs it. Checking at startup is off by default.",
-        "Cover art appears without a hitch: it is decoded in the background instead of pausing the game for a moment on every new cover.",
-        "Every enabled audio output can be chosen in Settings > Audio output, not only Default; Default follows your system output.",
-        "SA-MP's audio library can be updated from the 2010 version it ships: /radio bass shows it, /radio bass update installs the current one for your next start, /radio bass restore undoes it. Nothing changes unless you ask.",
-        "The settings window costs less to keep open: library and queue rows are no longer rebuilt every frame.",
-        "Menus and on-screen panels redraw only when something changes or you use them, which leaves more frames for the game; /perf shows what every akacross mod costs per frame.",
-        "A key you have just bound no longer fires on the same press that bound it.",
-        "Closing the game no longer releases graphics objects into a device that is shutting down (a crash on exit).",
-        "The on-screen player moves and resizes only while you edit the layout (Interface tab > Edit layout for this mod, Edit all mods for every mod at once, or /layout): drag to move, scroll over it to resize, Escape or Done to finish.",
-        "While the settings window is open or you edit the layout, the player shows even with Show controls off, with sample lines when nothing is loaded.",
-        "Interface > Player > Match refresh rate (off by default): the player and the open menu redraw at your monitor's refresh rate instead of 30 times a second, so the scrolling title moves smoothly on a faster screen.",
-        "The player has its own size: Interface tab > Player scale, apart from the window's UI scale.",
-        "Its play and volume controls can sit above the title (Interface tab > Player > Controls); the player then grows upward, for one near the bottom of the screen.",
-        "/radio version shows this list.",
-    },
-}
+-- The release (akacross.updater): the offer-only flow every mod shares;
+-- /radio update installs.
 
 local release = updaterM.release{
-    changeLog = CHANGELOG,
     label = 'Radio', mod = MOD_ID, repo = REPO_URL, version = VERSION_TEXT,
     scriptPath = thisScriptRef.path, command = '/radio', log = log, say = report,
     toast = function(text, kind) if ui then ui:message(text, kind) end end,
@@ -944,8 +890,8 @@ local function reorder(kind, from, to)
     end
 end
 
--- What each hotkey does; polled every frame through the bind set (which also
--- reads mouse buttons) instead of matched in onWindowMessage as before 2.2.1.
+-- What each hotkey does, polled every frame through the bind set (which also
+-- reads mouse buttons).
 local keyFunctions = {
     play_pause = function() player:toggle(player.kind or selectedKind()) end,
     next = function() player:step(1, player.kind or selectedKind()) end,
@@ -973,7 +919,7 @@ function main()
     audio:initialize()
     audio.output = radio.player.output_device
     -- One notice per outdated BASS version, never repeated for the same one.
-    if bassM then pcall(bassM.tidy) end   -- what an earlier install or restore moved aside
+    if bassM then pcall(bassM.tidy) end   -- files an earlier install or restore moved aside
     do
         local st = bassStatus()
         local seen = st and bassM.format(st.loaded)

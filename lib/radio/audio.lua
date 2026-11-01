@@ -5,14 +5,10 @@ local ffi = require 'ffi'
 -- other players such as VLC); the 150% boost is 1.5 x GAIN.
 local M = {GAIN = 1}
 
---[[
-    The non-Lua files Radio ships (lib/akacross/test/manifest.lua reads this
-    table): the BASS add-ons BASS_PluginLoad takes from codecs/, the native
-    connect helper, the BASS the player may install over SA-MP's own
-    (akacross.bass), and every licence and SOURCE record beside them. Without
-    it the release list held only Lua - a sync would have removed bassflac.dll
-    and the helper from the clone, and never shipped the newer add-ons.
-]]
+-- The non-Lua files Radio ships (lib/akacross/test/manifest.lua reads this):
+-- the BASS add-ons BASS_PluginLoad takes from codecs/, the native connect
+-- helper, the BASS the player may install over SA-MP's (akacross.bass), and the
+-- licence and SOURCE records beside them.
 local SHIPS = {
     'radio/README.md',
     'radio/codecs/SOURCE.json',
@@ -26,15 +22,10 @@ local SHIPS = {
 }
 M.SHIPS = SHIPS
 
---[[
-    SA-MP sets BASS's shared stream volume (BASS_CONFIG_GVOL_STREAM, 0-10000) from
-    the game's radio slider - 1312 on one install - and BASS multiplies every
-    stream by it, so Radio at 100% played at about 13% and GAIN could not reach
-    normal loudness. Radio divides that factor back out on its own channel only:
-    the shared setting, which other streams and mods rely on, is never changed.
-    The floor keeps a muted game radio (0) from asking for unbounded gain; the
-    product is still silent then.
-]]
+-- SA-MP sets BASS_CONFIG_GVOL_STREAM (0-10000) from the game's radio slider
+-- (1312 on one install), and BASS multiplies every stream by it. Radio divides
+-- it back out on its own channel only; the shared setting is never changed.
+-- The floor keeps a muted game radio (0) from asking for unbounded gain.
 local function sharedScale(bass)
     local value = tonumber(bass.BASS_GetConfig(5)) or 10000
     return math.max(0.01, math.min(1, value / 10000))
@@ -380,14 +371,9 @@ function M.new(opts)
         if ok and handle and handle ~= 0 then return wrap(handle, 'MoonLoader fallback', source) end
         return nil, directError or (ok and 'audio stream could not be opened' or tostring(handle))
     end
-    --[[
-        Outputs. An ENABLED device is usable: SA-MP initializes only the one it
-        plays on (BASS "Default", which follows the system's default output),
-        so every other real device read as unavailable - initialized or not
-        was the test before 2.2.1, and under Proton/PipeWire that left the
-        whole list unavailable but Default. A chosen output nobody initialized
-        is initialized here, on demand (ensureOutput).
-    ]]
+    -- Outputs: an enabled device is usable. SA-MP initializes only BASS
+    -- "Default"; a chosen output nobody initialized is initialized on demand
+    -- (ensureOutput).
     function audio:outputs()
         self:initialize()
         local devices = {}
@@ -675,5 +661,5 @@ function M.new(opts)
     function audio:backend(h) return h and h.backend or (bass and 'BASS' or 'MoonLoader fallback') end
     return audio
 end
-M._VERSION = '2.2.1'  -- versioned from radio 2.2.1, for the release manifest
+M._VERSION = '2.2.2'  -- versioned from radio 2.2.1, for the release manifest
 return M

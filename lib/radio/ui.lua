@@ -69,13 +69,9 @@ function M.new(app)
     -- the entry's release (akacross.updater): banner, Interface section, window
     local release = app.release
     local clipper, windows, largeFont, smallFont, artFont, hudFont, clearUntil
-    --[[
-        The player overlay has its own size: the resolution factor times its own
-        slider, never the menu's UI scale (as vstorage's and wanted's overlays,
-        and driving's speedometer). The helpers it shares with the menu (icon,
-        transport, volume, marquee) size themselves through `unit`, which is the
-        menu's scale.f except while the overlay draws.
-    ]]
+    -- The player overlay's size is the resolution factor times its own slider,
+    -- never the menu's UI scale. Shared helpers size themselves through `unit`:
+    -- the menu's scale.f except while the overlay draws.
     local function hudFactor()
         local k = tonumber(prefs.hudScale[0]) or 1
         if k ~= k then k = 1 end
@@ -720,11 +716,9 @@ function M.new(app)
         if deleted then local item = stations[deleted]; edits[item], editing[item] = nil, nil; app.remove('radio', deleted)
         elseif moved then app.reorder(unpack(moved)) end
     end
-    -- A row's strings, made once per item rather than every frame: app.text
-    -- checks UTF-8 a byte at a time, and each row wanted four strings (the
-    -- tooltip's full path among them) hovered or not - /perf had the Library
-    -- tab at 0.65 ms and 1.7 MB/s a frame. Dropped when the library, its tags
-    -- or a learned duration change (app.textRevision).
+    -- A row's strings, made once per item (app.text checks UTF-8 a byte at a
+    -- time; per frame it cost the Library tab 0.65 ms). Dropped when the
+    -- library, its tags or a learned duration change (app.textRevision).
     local rowText, rowTextRevision = setmetatable({}, {__mode = 'k'}), nil
     local function cachedRow(item, make)
         local revision = app.textRevision and app.textRevision() or 0
@@ -1143,13 +1137,9 @@ function M.new(app)
     -- (style.apply) times the player's factor, pushed around its window.
     local hudPadding, hudFrame, hudSpacing, hudInner = imgui.ImVec2(0, 0), imgui.ImVec2(0, 0), imgui.ImVec2(0, 0), imgui.ImVec2(0, 0)
     local hudGrip = fa('GRIP_VERTICAL')
-    --[[
-        The controls (transport, volume) go below the now-playing lines or above
-        them. Above, the player is anchored at its BOTTOM-left corner (pivot y 1),
-        so it grows upward as they appear and the title stays where it is - for a
-        player near the bottom of the screen. Switching moves the stored anchor to
-        the other corner of the box as it is drawn, so the player does not jump.
-    ]]
+    -- Controls go below or above the now-playing lines. Above, the player is
+    -- anchored at its bottom-left (pivot y 1) so it grows upward; switching
+    -- moves the anchor to the other corner so the player doesn't jump.
     setControls = function(place)
         if place == prefs.hudControls then return end
         local hud = windows and windows:get(hudName)
@@ -1161,10 +1151,9 @@ function M.new(app)
     end
     local function hudControls(full)
         transport(true)
-        -- Keep the volume row while the HUD is hovered or one of its controls is
-        -- held. Plain IsWindowHovered turns false the moment an item is pressed,
-        -- which hid the slider mid-drag and swallowed the mute click; the short
-        -- grace covers the frame where the window grows under the pointer.
+        -- keep the volume row while the HUD is hovered or a control is held
+        -- (IsWindowHovered turns false on press); the grace covers the frame where
+        -- the window grows under the pointer
         local now = imgui.GetTime()
         if imgui.IsWindowHovered(imgui.HoveredFlags.RootAndChildWindows
             + imgui.HoveredFlags.AllowWhenBlockedByActiveItem) then
@@ -1230,10 +1219,9 @@ function M.new(app)
         open = hudOpen, pos = hudPos, pivot = hudPivot, size = imgui.ImVec2(0, 0),
         flags = window.OVERLAY_FLAGS + imgui.WindowFlags.AlwaysAutoResize,
         role = window.ROLE_WINDOW, layer = window.LAYER_OVERLAY, overlay = new.bool(true),
-        -- Moved and resized while the layout is edited (Interface tab: Edit
-        -- layout, Edit all mods, or /layout), from anywhere on the player that
-        -- is not a control; the wheel sets the Player scale. -1: the whole
-        -- window is the grip.
+        -- moved and resized only while the layout is edited, from anywhere that
+        -- isn't a control; the wheel sets the Player scale. -1: the whole window
+        -- is the grip.
         allowCursor = new.bool(false), titlebarHeight = new.int(-1),
         movable = true, label = 'Player',
         resize = {get = function() return prefs.hudScale end, min = 0.5, max = 2.5,
@@ -1313,5 +1301,5 @@ function M.new(app)
     }
     return self
 end
-M._VERSION = '2.2.1'  -- versioned from radio 2.2.1, for the release manifest
+M._VERSION = '2.2.2'  -- versioned from radio 2.2.1, for the release manifest
 return M
