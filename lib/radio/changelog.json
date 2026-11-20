@@ -1,6 +1,12 @@
 {
     "entries": [
         {
+            "version": "2.2.5",
+            "changes": [
+                "Checks the other mods' claims 20 times a second instead of every frame."
+            ]
+        },
+        {
             "version": "2.2.4",
             "changes": [
                 "The akacross libraries it shares with the other akacross mods now update on their own, as Shared runtime in Interface > Updates: a fix to them no longer waits for a new version of this mod."

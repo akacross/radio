@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 script_name("radio")
 script_description("Music and internet-radio player: your local library and stations on their own channel, with an on-screen HUD and hotkeys.")
-script_version("2.2.4")
+script_version("2.2.5")
 script_authors("akacross")
 script_url("https://gitlab.com/akacross/radio")
 
@@ -1199,10 +1199,10 @@ function main()
         -- keeps its 50 ms beat.
         wait(0)
         timed('thread:radio/hotkeys', hotkeys)
-        timed('thread:radio/claims', claims)
         local clock = os.clock()
         if clock >= nextBeat then
             nextBeat = clock + 0.05
+            timed('thread:radio/claims', claims)
             timed('thread:radio/beat', beat)
             timed('thread:radio/watch', watch)
             timed('thread:radio/downloads', pumpDownloads)
