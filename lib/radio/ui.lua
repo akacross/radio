@@ -171,7 +171,7 @@ function M.new(app)
         imgui.PushStyleColor(imgui.Col.ButtonActive, colors.accentActive)
         imgui.PushStyleColor(imgui.Col.Text, colors.ink)
         -- A squircle: a full half-height radius renders faceted at larger scales.
-        imgui.PushStyleVarFloat(imgui.StyleVar.FrameRounding, size.y * 0.32)
+        imgui.PushStyleVar(imgui.StyleVar.FrameRounding, size.y * 0.32)
         local hit = imgui.Button(caption .. '##' .. id, size)
         imgui.PopStyleVar(); imgui.PopStyleColor(4)
         tooltip(tip)
@@ -238,7 +238,7 @@ function M.new(app)
     local function volumeControl(id, width, height)
         local p = app.radio().player
         height = height or unit(28)
-        imgui.PushIDStr(id)
+        imgui.PushID(id)
         local symbol = (p.muted or p.volume == 0) and 'VOLUME_XMARK' or (p.volume < 0.5 and 'VOLUME_LOW' or 'VOLUME_HIGH')
         if icon(symbol, 'mute', p.muted and 'Unmute' or 'Mute', imgui.ImVec2(height + unit(2), height), p.muted) then app.mute() end
         imgui.SameLine()
@@ -247,7 +247,7 @@ function M.new(app)
         local maximum, boosted = tonumber(app.maxVolume) or 1.5, p.volume > 1
         volume[0] = p.volume * 100
         local padding = math.max(0, (height - imgui.GetTextLineHeight()) / 2)
-        imgui.PushStyleVarVec2(imgui.StyleVar.FramePadding, imgui.ImVec2(unit(4), padding))
+        imgui.PushStyleVar(imgui.StyleVar.FramePadding, imgui.ImVec2(unit(4), padding))
         imgui.PushStyleColor(imgui.Col.SliderGrab, boosted and colors.warn or colors.accent)
         imgui.PushStyleColor(imgui.Col.SliderGrabActive, boosted and colors.warn or colors.accentHover)
         imgui.PushItemWidth(math.max(1, math.min(width or unit(110), imgui.GetContentRegionAvail().x)))
@@ -291,7 +291,7 @@ function M.new(app)
         imgui.PushStyleColor(imgui.Col.FrameBgActive, colors.clear)
         imgui.PushStyleColor(imgui.Col.SliderGrab, colors.clear)
         imgui.PushStyleColor(imgui.Col.SliderGrabActive, colors.clear)
-        imgui.PushStyleVarFloat(imgui.StyleVar.GrabMinSize, knob * 2)
+        imgui.PushStyleVar(imgui.StyleVar.GrabMinSize, knob * 2)
         imgui.PushItemWidth(math.max(scale.f(60), imgui.GetContentRegionAvail().x - column - imgui.GetStyle().ItemSpacing.x))
         imgui.SliderFloat('##seek', seekValue, 0, p.duration, '')
         imgui.PopItemWidth(); imgui.PopStyleVar(); imgui.PopStyleColor(5)
@@ -438,7 +438,7 @@ function M.new(app)
         paintText(dl, origin.x + pad + scale.f(10), origin.y + scale.f(3), packed(color), caption)
     end
     local function marquee(id, value, width, height)
-        if imgui.BeginChild(id, imgui.ImVec2(width, height), false,
+        if imgui.BeginChild(id, imgui.ImVec2(width, height), imgui.ChildFlags.None,
             imgui.WindowFlags.NoScrollbar + imgui.WindowFlags.NoScrollWithMouse + imgui.WindowFlags.NoInputs) then
             local overflow = math.max(0, imgui.CalcTextSize(value).x - width)
             -- Only text that does not fit moves: it rests at its start, then scrolls slowly.
@@ -454,7 +454,7 @@ function M.new(app)
     local function nowPlaying()
         local p = app.player
         local metadata = p.metadata or {}
-        imgui.PushIDStr('now')
+        imgui.PushID('now')
         local dl, origin = imgui.GetWindowDrawList(), imgui.GetCursorScreenPos()
         local width = imgui.GetContentRegionAvail().x
         -- The gap clears the artwork's tinted band, not just the cover itself.
@@ -466,7 +466,7 @@ function M.new(app)
         artworkTile(p, art)
         imgui.SameLine(0, gap)
         imgui.PushStyleColor(imgui.Col.ChildBg, colors.clear)
-        if imgui.BeginChild('##nowInfo', imgui.ImVec2(math.max(scale.f(200), width - art - pad * 2 - gap), art), false,
+        if imgui.BeginChild('##nowInfo', imgui.ImVec2(math.max(scale.f(200), width - art - pad * 2 - gap), art), imgui.ChildFlags.None,
             imgui.WindowFlags.NoScrollbar + imgui.WindowFlags.NoScrollWithMouse) then
             local right = imgui.GetCursorPosX() + imgui.GetContentRegionAvail().x
             -- Kicker: what is playing and where it sits in its list.
@@ -503,7 +503,7 @@ function M.new(app)
             imgui.SameLine(0, scale.f(16)); imgui.SetCursorPosY(top + inset)
             if icon('STOP', 'stop', 'Stop and release audio', secondary) then app.stop() end
             -- Skips keep their place when they cannot act, so the row never reflows.
-            if not p.seekable then imgui.PushStyleVarFloat(imgui.StyleVar.Alpha, 0.35) end
+            if not p.seekable then imgui.PushStyleVar(imgui.StyleVar.Alpha, 0.35) end
             imgui.SameLine(); imgui.SetCursorPosY(top + inset)
             if icon('ROTATE_LEFT', 'back10', 'Back 10 seconds', secondary) and p.seekable then app.skip(-10) end
             imgui.SameLine(); imgui.SetCursorPosY(top + inset)
@@ -666,7 +666,7 @@ function M.new(app)
     local function beginRows()
         local spacing = imgui.GetStyle().ItemSpacing
         local x, y = spacing.x, spacing.y
-        imgui.PushStyleVarVec2(imgui.StyleVar.ItemSpacing, imgui.ImVec2(x, scale.f(2)))
+        imgui.PushStyleVar(imgui.StyleVar.ItemSpacing, imgui.ImVec2(x, scale.f(2)))
         return x, y
     end
     local function drawStations()
@@ -683,7 +683,7 @@ function M.new(app)
         local deleted, moved
         local spacingX, spacingY = beginRows()
         for i, item in ipairs(stations) do
-            imgui.PushIDInt(i)
+            imgui.PushID(i)
             local rowTop, rowHeight = imgui.GetCursorPosY(), scale.f(ROW2)
             dragHandle('radio', i, rowTop, rowHeight)
             if rowIcon(rowTop, rowHeight, 'PLAY', 'stationPlay', 'Play station') then app.play('radio', i) end
@@ -700,7 +700,7 @@ function M.new(app)
             if rowIcon(rowTop, rowHeight, 'TRASH', 'deleteStation', 'Delete station') then deleted = i end
             rowEnd(rowTop, rowHeight)
             if editing[item] then
-                imgui.PushStyleVarVec2(imgui.StyleVar.ItemSpacing, imgui.ImVec2(spacingX, spacingY))
+                imgui.PushStyleVar(imgui.StyleVar.ItemSpacing, imgui.ImVec2(spacingX, spacingY))
                 local indent = scale.f(ROW_ICON * 2) + spacingX * 2
                 imgui.Indent(indent)
                 local width = math.max(scale.f(100), imgui.GetContentRegionAvail().x - scale.f(170))
@@ -749,7 +749,7 @@ function M.new(app)
         app.radio().player.music_player = 2
         style.section('Your music')
         local padding = math.max(0, (scale.f(28) - imgui.GetTextLineHeight()) / 2)
-        imgui.PushStyleVarVec2(imgui.StyleVar.FramePadding, imgui.ImVec2(scale.f(4), padding))
+        imgui.PushStyleVar(imgui.StyleVar.FramePadding, imgui.ImVec2(scale.f(4), padding))
         imgui.AlignTextToFramePadding(); imgui.TextColored(colors.muted, '%s', fa('MAGNIFYING_GLASS')); imgui.SameLine()
         imgui.PushItemWidth(math.max(scale.f(140), imgui.GetContentRegionAvail().x
             - scale.f(28) - imgui.GetStyle().ItemSpacing.x))
@@ -767,8 +767,8 @@ function M.new(app)
         if albumSelection ~= '' and not selected then albumSelection = '' end
         local items, available, total = app.library(query, albumSelection, musicSort)
         imgui.PushStyleColor(imgui.Col.ChildBg, colors.panel)
-        imgui.PushStyleVarFloat(imgui.StyleVar.ChildRounding, scale.f(8))
-        if imgui.BeginChild('##albums', imgui.ImVec2(scale.f(190), 0), false) then
+        imgui.PushStyleVar(imgui.StyleVar.ChildRounding, scale.f(8))
+        if imgui.BeginChild('##albums', imgui.ImVec2(scale.f(190), 0)) then
             imgui.Dummy(imgui.ImVec2(0, scale.f(2)))
             imgui.SetCursorPosX(imgui.GetCursorPosX() + scale.f(4))
             imgui.TextColored(colors.muted, '%s', 'ALBUMS')
@@ -777,7 +777,7 @@ function M.new(app)
             if rowLabel(imgui.GetCursorPosY(), scale.f(ROW), {selected = albumSelection == '', title = 'All music',
                 note = tostring(total)}, true) then albumSelection = '' end
             for i, album in ipairs(albums) do
-                imgui.PushIDInt(i)
+                imgui.PushID(i)
                 local row = cachedRow(album, makeAlbumRow)
                 albumOpts.selected, albumOpts.title, albumOpts.detail, albumOpts.note, albumOpts.tip =
                     albumSelection == album.key, row.title, row.detail, row.note, row.tip
@@ -789,7 +789,7 @@ function M.new(app)
             imgui.PopStyleVar()
         end
         imgui.EndChild(); imgui.PopStyleVar(); imgui.PopStyleColor(); imgui.SameLine()
-        if imgui.BeginChild('##tracks', imgui.ImVec2(0, 0), false) then
+        if imgui.BeginChild('##tracks', imgui.ImVec2(0, 0)) then
             if actionButton(fa('PLAY') .. '  Play selection', 'playSelection', 'Queue and play these matching tracks in order', true) then
                 app.playAll(query, albumSelection, musicSort)
             end
@@ -816,7 +816,7 @@ function M.new(app)
             local height = scale.f(ROW2)
             beginRows()
             drawList(items, function(i, item)
-                imgui.PushIDInt(i)
+                imgui.PushID(i)
                 local top = imgui.GetCursorPosY()
                 local _, double = trackRow(item, top, height, {actions = 3, first = true})
                 if double then app.enqueue(item, true, true) end
@@ -854,7 +854,7 @@ function M.new(app)
         local leadWidth = imgui.CalcTextSize(tostring(math.max(99, #music))).x
         beginRows()
         drawList(music, function(i, item)
-            imgui.PushIDInt(i)
+            imgui.PushID(i)
             local rowTop = imgui.GetCursorPosY()
             dragHandle('music', i, rowTop, rowHeight)
             local active = app.player.kind == 'music' and app.player.item == item
@@ -887,7 +887,7 @@ function M.new(app)
         if #folders == 0 then emptyState('FOLDER_OPEN', 'No folders. Add one, then Sync to find your music.') end
         local height = scale.f(ROW)
         for i, folder in ipairs(folders) do
-            imgui.PushIDInt(i)
+            imgui.PushID(i)
             local top = imgui.GetCursorPosY()
             local field = top + (height - imgui.GetFrameHeight()) / 2
             imgui.SetCursorPosY(top + (height - imgui.GetTextLineHeight()) / 2)
@@ -985,7 +985,7 @@ function M.new(app)
         local height, leadWidth = scale.f(ROW), imgui.CalcTextSize('00:00:00').x
         beginRows()
         for i, entry in ipairs(recent) do
-            imgui.PushIDInt(i)
+            imgui.PushID(i)
             local top = imgui.GetCursorPosY()
             local row = cachedRow(entry, makeHistoryRow)
             historyOpts.title, historyOpts.lead, historyOpts.leadWidth = row.title, row.lead, leadWidth
@@ -1036,7 +1036,7 @@ function M.new(app)
             imgui.SameLine(scale.f(style.LABEL_W or 150))
             for i, place in ipairs(CONTROL_PLACES) do
                 if i > 1 then imgui.SameLine() end
-                if imgui.RadioButtonBool(CONTROL_LABELS[place] .. '##radioControls', prefs.hudControls == place) then
+                if imgui.RadioButton(CONTROL_LABELS[place] .. '##radioControls', prefs.hudControls == place) then
                     setControls(place)
                 end
             end
@@ -1301,5 +1301,5 @@ function M.new(app)
     }
     return self
 end
-M._VERSION = '2.2.2'  -- versioned from radio 2.2.1, for the release manifest
+M._VERSION = '2.2.3'  -- versioned from radio 2.2.1, for the release manifest
 return M
