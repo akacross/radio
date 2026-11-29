@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 script_name("radio")
 script_description("Music and internet-radio player: your local library and stations on their own channel, with an on-screen HUD and hotkeys.")
-script_version("2.2.6")
+script_version("2.2.7")
 script_authors("akacross")
-script_url("https://gitlab.com/akacross/radio")
+script_url("https://github.com/akacross/radio")
 
 -- Profiler first (akacross.perf): it has to see every wait() and event handler
 -- this script registers. Inert until /perf turns it on for every mod at once.
@@ -14,7 +14,7 @@ local scriptName    = thisScriptRef.name
 local scriptVersion = thisScriptRef.version
 local shortName     = 'radio'
 local MOD_ID        = 'radio'
-local REPO_URL      = 'https://gitlab.com/akacross/radio'
+local REPO_URL      = 'https://updates.akacross.com/akacross/radio'
 local RELEASE_REF   = 'v' .. scriptVersion
 
 -- Exit gate: set first thing in onScriptTerminate; the UI's frame and every

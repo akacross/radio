@@ -27,7 +27,7 @@ it only controls its own channel.
 
 ## Install
 
-Download `radio.zip` from the [latest release](https://gitlab.com/akacross/radio/-/releases)
+Download `radio.zip` from the [latest release](https://github.com/akacross/radio/releases)
 and extract it over your `moonloader` folder, keeping the tree:
 
 ```
