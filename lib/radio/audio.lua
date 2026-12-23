@@ -1,6 +1,12 @@
 -- SPDX-License-Identifier: GPL-3.0-only
 -- Use the game's existing BASS device. Never initialize/free it or change its config.
 local ffi = require 'ffi'
+-- lib or lib64 (akacross.platform; an install without it is 32-bit)
+local function libFile(rel)
+    local ok, p = pcall(require, 'akacross.platform')
+    local LIB = ok and type(p) == 'table' and p.LIB or 'lib'
+    return (getWorkingDirectory() .. '/' .. LIB .. '/' .. rel):gsub('/', '\\')
+end
 -- Slider level 1 (100%) plays the BASS channel at GAIN times full scale (1 matches
 -- other players such as VLC); the 150% boost is 1.5 x GAIN.
 local M = {GAIN = 1}
@@ -323,7 +329,7 @@ function M.new(opts)
     opts = opts or {}
     local native = opts.load or loadAudioStream
     local log = opts.log or print
-    local pluginPath = (opts.pluginPath or (getWorkingDirectory() .. '/lib/radio/codecs/bassflac.dll')):gsub('/', '\\')
+    local pluginPath = (opts.pluginPath or libFile('radio/codecs/bassflac.dll')):gsub('/', '\\')
     local bass, attempted, registered, failure, factory
     local audio = {pending = {}, retired = {}, alive = true}
     local fallback = opts.fallback or {
@@ -354,7 +360,7 @@ function M.new(opts)
         log('Decoders: ' .. table.concat(self.decoders, ', '))
         if opts.workerFactory ~= nil then factory = opts.workerFactory or nil
         else
-            local workerOK, value = pcall(workerFactory, dll, bass, (getWorkingDirectory() .. '/lib/radio/native/radio_connect.dll'):gsub('/', '\\'))
+            local workerOK, value = pcall(workerFactory, dll, bass, libFile('radio/native/radio_connect.dll'))
             if workerOK then factory = value else log('Threaded connects unavailable; synchronous fallback: ' .. tostring(value)) end
         end
         if opts.advancer ~= nil then self.advancer = opts.advancer or nil

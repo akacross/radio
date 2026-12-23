@@ -2,6 +2,11 @@
 -- A separate lane reads local tags without opening playback channels on the game thread.
 local M = {}
 local core = require 'radio.core'
+local function libFile(rel)
+    local ok, p = pcall(require, 'akacross.platform')
+    local LIB = ok and type(p) == 'table' and p.LIB or 'lib'
+    return getWorkingDirectory() .. '\\' .. LIB .. '\\' .. rel
+end
 local function readFiles(linda, paths, dll, plugin)
     local audio = require('radio.audio').new{dll = dll, pluginPath = plugin, workerFactory = false, log = function() end}
     set_finalizer(function() audio:shutdown() end)
@@ -43,7 +48,7 @@ function M.new()
             local linda = lanes.linda()
             local generate = lanes.gen('*', {cancelstep = false, package = {path = package.path, cpath = package.cpath}}, readFiles)
             return {linda = linda, lane = generate(linda, paths, getGameDirectory() .. '\\bass.dll',
-                getWorkingDirectory() .. '\\lib\\radio\\codecs\\bassflac.dll')}
+                libFile('radio\\codecs\\bassflac.dll'))}
         end)
         if ok then self.job = job else self.error = 'Tag indexing unavailable: ' .. tostring(job) end
     end

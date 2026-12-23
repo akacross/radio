@@ -127,7 +127,10 @@ local function bootstrapDeps()
     fetch(url, path, function(file) return loadfile(file) ~= nil end)
     return true
 end
-if bootstrapDeps() then
+-- 64-bit (ReSAMP's MoonLoader): the release channel ships 32-bit files, and deps.lua
+-- is already in lib64. bootstrapDeps stays the shared copy (entry_check); only this
+-- call skips.
+if not (jit and jit.arch == 'x64') and bootstrapDeps() then
     function main() wait(-1) end
     return
 end
@@ -364,8 +367,13 @@ end
 -- when the player asks (/radio bass update or Settings), for the next start,
 -- keeping the stock file as bass.dll.bak (/radio bass restore). The status reads
 -- files, so it is cached until an action or a Refresh.
+local function libPath(rel)
+    local ok, p = pcall(require, 'akacross.platform')
+    local LIB = ok and type(p) == 'table' and p.LIB or 'lib'
+    return getWorkingDirectory() .. '\\' .. LIB .. '\\' .. rel
+end
 local BASS_UPGRADE = {
-    path = getWorkingDirectory() .. '\\lib\\radio\\bass\\bass.dll',
+    path = libPath('radio\\bass\\bass.dll'),
     sha256 = 'ce5e97630cf4e1ef12a9afad785683414b7504efc443766333360ad2ed142eba',
 }
 local bassCached
@@ -484,8 +492,23 @@ local function saveResumeState()
     return true
 end
 
+-- NoRadio on 64-bit (ReSAMP): there is no 32-bit StartRadio to patch, so the radio
+-- is retuned to off whenever the vehicle's has come on.
+local X64 = jit ~= nil and jit.arch == 'x64'
+local RADIO_OFF = 12   -- the script's channel: eRadioID's RS_OFF less one
+local noRadio64 = false
+local function keepRadioOff()
+    if noRadio64 and isCharInAnyCar(PLAYER_PED) and getRadioChannel() ~= RADIO_OFF then
+        setRadioChannel(RADIO_OFF)
+    end
+end
+
 local function toggleGameRadio(enabled)
     claimSet:want('game.radio', enabled)
+    if X64 then
+        noRadio64 = enabled and true or false
+        return
+    end
     -- 0x4EB9A0: patched only over the stock instruction, which is kept for the restore
     if not enabled and not patchOriginal then return end
     local address = 5159328
@@ -1144,7 +1167,7 @@ function main()
     local timed = (perfOk and type(perfM) == 'table' and perfM.timed)
         or function(_, fn, ...) return fn(...) end
     local function hotkeys() bindSet:poll(keyFunctions, hotkeysAllowed) end
-    local function claims() claimSet:tick() end   -- claims refresh every 2 s
+    local function claims() claimSet:tick(); keepRadioOff() end   -- claims refresh every 2 s
     local function beat()
         -- First, so nothing below acts on a stream the advancer replaced while frozen.
         local adopted, step = audio:beat(radio.player.muted and 0 or radio.player.volume)
