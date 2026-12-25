@@ -667,5 +667,5 @@ function M.new(opts)
     function audio:backend(h) return h and h.backend or (bass and 'BASS' or 'MoonLoader fallback') end
     return audio
 end
-M._VERSION = '2.2.2'  -- versioned from radio 2.2.1, for the release manifest
+M._VERSION = '2.2.3'  -- versioned from radio 2.2.1, for the release manifest
 return M

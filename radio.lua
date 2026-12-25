@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 script_name("radio")
 script_description("Music and internet-radio player: your local library and stations on their own channel, with an on-screen HUD and hotkeys.")
-script_version("2.2.7")
+script_version("2.2.8")
 script_authors("akacross")
 script_url("https://github.com/akacross/radio")
 
@@ -127,9 +127,8 @@ local function bootstrapDeps()
     fetch(url, path, function(file) return loadfile(file) ~= nil end)
     return true
 end
--- 64-bit (ReSAMP's MoonLoader): the release channel ships 32-bit files, and deps.lua
--- is already in lib64. bootstrapDeps stays the shared copy (entry_check); only this
--- call skips.
+-- 64-bit (ReSAMP's MoonLoader): the releases it would fetch are 32-bit, and deps.lua is
+-- installed in lib64. bootstrapDeps itself stays the shared copy (entry_check).
 if not (jit and jit.arch == 'x64') and bootstrapDeps() then
     function main() wait(-1) end
     return

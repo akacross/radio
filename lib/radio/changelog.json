@@ -1,6 +1,14 @@
 {
     "entries": [
         {
+            "version": "2.2.8",
+            "changes": [
+                "Also runs in ReSAMP, the 64-bit game, from the same release: the 64-bit files are downloaded and repaired there, the 32-bit files here. Nothing changes on 32-bit.",
+                "In ReSAMP the NoRadio option keeps the vehicle radio off by tuning it off, since the 32-bit patch does not apply there.",
+                "Built on shared runtime 1.5.0."
+            ]
+        },
+        {
             "version": "2.2.7",
             "changes": [
                 "Updates and repairs now come from updates.akacross.com, with GitHub as the fallback when it is down; GitLab is no longer used. Built on shared runtime 1.4.0."

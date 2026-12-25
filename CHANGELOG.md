@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.8 - 2026-12-25
+
+Radio also runs in ReSAMP, the 64-bit game. On 32-bit it behaves as before.
+
+- **One release for both games.** The 64-bit files are downloaded and repaired in ReSAMP, the 32-bit files in the normal game.
+- **NoRadio in ReSAMP** keeps the vehicle radio off by tuning it off, since the 32-bit patch does not apply there.
+- **Built on shared runtime 1.5.0.**
+
 ## 2.2.7 - 2026-11-29
 
 Radio now updates from akacross's own server. It behaves as before.
