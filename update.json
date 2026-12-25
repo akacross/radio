@@ -1,545 +1,569 @@
 {
-    "version": "2.2.7",
-    "lastversion": "2.2.6",
+    "version": "2.2.8",
+    "lastversion": "2.2.7",
     "updatedBy": "akacross",
-    "date": "11/29/26",
-    "time": "16:42",
-    "timestamp": 1795988560,
+    "date": "12/25/26",
+    "time": "00:58",
+    "timestamp": 1798178305,
     "modules": {
         "entry": "radio.lua",
-        "entrySha256": "052321b3434ebade49f8ed8207ed9008ec7f721e4a457c4643e0c4c5c608af4b",
-        "entrySize": 52628,
-        "entryUrl": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.7/radio.lua",
+        "entrySha256": "d924e9a1151813b3a07ab4a33fcd6614ce697bb4f3194543af1c9ab9deeb3ab3",
+        "entrySize": 53573,
+        "entryUrl": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.8/radio.lua",
         "files": {
             "akacross/app.lua": {
-                "sha256": "ad438b418e428d9b4fc796e1abcf8979d78661735b467b007c3dc07725991b9c",
-                "size": 21524,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/app.lua",
-                "version": "0.4.0"
+                "sha256": "90f075a454edd16074e827c7fb6ccb079fcda75926ebf7a71b218059cdfd6aa8",
+                "size": 21823,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/app.lua",
+                "version": "0.4.1"
             },
             "akacross/bass.lua": {
                 "sha256": "1bbc578be9365abaebd6cf626fd625745b02778547c38f1e7697bdb003e89b0c",
                 "size": 7858,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/bass.lua",
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/bass.lua",
                 "version": "0.1.1"
             },
             "akacross/carbJsonConfig.lua": {
                 "sha256": "4e86d36b8a6ba8d70fda1e332c9f65dead1e84de3f65e1fadf8a1d97603ef7a0",
                 "size": 39486,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/carbJsonConfig.lua",
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/carbJsonConfig.lua",
                 "version": "0.1.3"
             },
             "akacross/changelog.json": {
-                "sha256": "1fc6d6b8005772ae42500f0041e8e243c9ab9a192ce637f32c482bcbc5f3340d",
-                "size": 9829,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/changelog.json",
-                "version": "1.4.0"
+                "sha256": "6d119f10b08a46c07f7e51555a0380c1c8c7c8845d607d1af216b5a0f30ea210",
+                "size": 14814,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/changelog.json",
+                "version": "1.5.0"
             },
             "akacross/chat.lua": {
                 "sha256": "ff96819b0fa3129a25c831563c761f8e8c602a7324f5b5290e1f1fe304170c75",
                 "size": 3584,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/chat.lua",
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/chat.lua",
                 "version": "0.3.1"
             },
             "akacross/claims.lua": {
-                "sha256": "a11f68e3c4dfae26db8783007038406a6b87b4f8337a74905775e2a88413194e",
-                "size": 18093,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/claims.lua",
-                "version": "0.3.1"
+                "sha256": "ee289ed8cb83906fca7ff298d876823c717160d16cf85caf8d11c9c42881b930",
+                "size": 19064,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/claims.lua",
+                "version": "0.3.2"
             },
             "akacross/commands.lua": {
                 "sha256": "10e0b197d7a8a736101cdcf2bf7db28bddae36485b250b3a090d8d70fa35cc28",
                 "size": 5917,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/commands.lua",
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/commands.lua",
                 "version": "0.2.1"
             },
             "akacross/config.lua": {
-                "sha256": "de8b788557f34789167b2ebd444567fe7bb418e98087ce0d9860eb9142f9faf4",
-                "size": 34498,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/config.lua",
-                "version": "0.5.1"
+                "sha256": "daf4f17acd4cc20e847f1ea9b74354c0586afcc4d0529a1c164bcb3afcb9c26e",
+                "size": 36107,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/config.lua",
+                "version": "0.5.2"
             },
             "akacross/core.dll": {
-                "sha256": "c5a938d1d3c12c9e849187a003502b770a8d891cb8d8ae367d2cb22c8f7d8e8a",
-                "size": 255488,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/core.dll"
+                "sha256": "89aa23620fd5552a9047b47d062e064a5d41a9e5d3fda23c4cbde79b69cfe676",
+                "size": 267264,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/core.dll"
             },
             "akacross/core.lua": {
-                "sha256": "beab7f199c71cc542f222ef268b0bb64e491cd9e02848e6570ead0d053633ee0",
-                "size": 2063,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/core.lua",
-                "version": "0.1.0"
+                "sha256": "3e4614932251c9c31322b6cb1c51b33ad69130409c75e5ab4272a2c68ef376f8",
+                "size": 2986,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/core.lua",
+                "version": "0.1.6"
             },
             "akacross/cursor.lua": {
                 "sha256": "40b83b7cea7efad480377fdd91c75aaa458892bddd7f41bcef8c16e213f8bf32",
                 "size": 29403,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/cursor.lua",
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/cursor.lua",
                 "version": "0.2.13"
             },
             "akacross/deps.lua": {
-                "sha256": "9aeb44655059c9c2fc7aa7f21a7a6674c9b0dd9085bc3bdf0cbb221b8cb526a6",
-                "size": 95723,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/deps.lua",
-                "version": "0.13.0"
+                "sha256": "32e362cc11e76c279e44ab73556fc2440a60d882f7ac4460d8bdb12e4dc37931",
+                "size": 102409,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/deps.lua",
+                "version": "0.14.0"
             },
             "akacross/draw.lua": {
                 "sha256": "c5d32b3ccc3fe67208d6dab8fccb2b851dfa001b098f2b1b64f22259ef7a828e",
                 "size": 20117,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/draw.lua",
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/draw.lua",
                 "version": "0.7.0"
             },
             "akacross/draw_imgui.lua": {
-                "sha256": "78b346a711322449dacc7307d535fe54100af202a2aa1e035de9f60523b700c8",
-                "size": 45394,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/draw_imgui.lua",
-                "version": "0.7.0"
+                "sha256": "282de738c519128c25b53f7e2c9f47d5d3cd2e1b4d68b22b89fdc29aeff177aa",
+                "size": 46999,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/draw_imgui.lua",
+                "version": "0.7.1"
             },
             "akacross/font_atlas.lua": {
                 "sha256": "b2a808703d9021a94a16e1552afadacc37a382e3829993365f7ad906d7ece04a",
                 "size": 5862,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/font_atlas.lua",
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/font_atlas.lua",
                 "version": "0.3.0"
             },
             "akacross/fonts.lua": {
                 "sha256": "c8230344e727ad9a6dbc70c81cae39fa293a53f4d018cc8e94d298a434092e78",
                 "size": 24752,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/fonts.lua",
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/fonts.lua",
                 "version": "0.1.4"
             },
             "akacross/hash.lua": {
                 "sha256": "08b3f6f676468e0f4500159a344841a44e24287051f05a859939d59c4ac489a7",
                 "size": 6979,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/hash.lua",
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/hash.lua",
                 "version": "0.1.2"
             },
             "akacross/host_protocol.lua": {
                 "sha256": "462a484099059d9b3b9aa426a04cf4ac422d4469820cbe2e875cc9370f8d23d1",
                 "size": 1227,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/host_protocol.lua",
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/host_protocol.lua",
                 "version": "0.1.0"
             },
             "akacross/hotkeys.lua": {
-                "sha256": "cccd4298ccaac4395686b410491950745d91e7a725677f176a811529d98b74cc",
-                "size": 17525,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/hotkeys.lua",
-                "version": "0.3.2"
+                "sha256": "7749da5d87a24ca2b2c60c77891953d640e5d0d495d44afd72d9196a89bad9ba",
+                "size": 18278,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/hotkeys.lua",
+                "version": "0.3.3"
+            },
+            "akacross/hwid.lua": {
+                "sha256": "3700544ce12f46aaad31a2295ae8c6e85b0f8545089c4cc671e5e243b2691bb3",
+                "size": 7690,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/hwid.lua",
+                "version": "0.1.1"
             },
             "akacross/imgui_funcs.lua": {
-                "sha256": "67faa0ff7775fe2686f4072521434e787df2374de4e48bd05f6c30b28e1a654a",
-                "size": 12749,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/imgui_funcs.lua",
-                "version": "0.2.8"
+                "sha256": "4ea05363850d386fd02f2c3e8d372e42c3fb756f7f4bff21aa7ec3eee4fca117",
+                "size": 13598,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/imgui_funcs.lua",
+                "version": "0.2.10"
             },
             "akacross/interface.lua": {
                 "sha256": "ee9d06ce2c553de499f8edbb8cd15a99e488466a1094d51147c675028ea56616",
                 "size": 6106,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/interface.lua",
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/interface.lua",
                 "version": "0.2.1"
             },
             "akacross/keybinds.lua": {
                 "sha256": "e74885dc5f98b788a0a9547e47b4e6c69c51c0adc0eca01c300a2a37e48cc3d8",
                 "size": 13164,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/keybinds.lua",
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/keybinds.lua",
                 "version": "0.4.4"
             },
             "akacross/log.lua": {
                 "sha256": "53e8419a53a30b98fd5d7214081e55da8834b35705e59813ddd8788e5ad80e2a",
                 "size": 39463,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/log.lua",
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/log.lua",
                 "version": "0.4.0"
             },
             "akacross/mimgui/README.md": {
-                "sha256": "949675b61259546e1e75c45f6e480843f0a34dd54209fe02bd5e4106dde9021c",
-                "size": 13520,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/mimgui/README.md",
+                "sha256": "1898433f54a6b4eb3e3038da055f1888b00ed28619700f343887fd9dafa3ab93",
+                "size": 14066,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/mimgui/README.md",
                 "version": "1.7.2"
             },
             "akacross/mimgui/SOURCES.json": {
-                "sha256": "6fcfab777bbcbbb00a5a3175016e22bcaec16827fde98abb870a4eb9a4c08d44",
-                "size": 6080,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/mimgui/SOURCES.json"
+                "sha256": "7035549316b9907d24e3970777debfd76c8f6ce0cf5094b841db39c97af0e6f8",
+                "size": 6494,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/mimgui/SOURCES.json"
             },
             "akacross/mimgui/compat193.lua": {
                 "sha256": "175a030c50aab28d58f1d4ae4377dca461e86fa15df84051c2217bcc5e83815d",
                 "size": 17159,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/mimgui/compat193.lua",
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/mimgui/compat193.lua",
                 "version": "0.1.0"
             },
             "akacross/mimgui/compat72.lua": {
                 "sha256": "037c0534b48425575fb109915a6307000913c129bfed688acc6466a8d44ede76",
                 "size": 11425,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/mimgui/compat72.lua",
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/mimgui/compat72.lua",
                 "version": "0.5.0"
             },
             "akacross/mimgui/gate.lua": {
-                "sha256": "4083c07a0e3ec5cbdc1d829fc7e31c69a2adb722a78469fea0e195e76dd71861",
-                "size": 8558,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/mimgui/gate.lua",
-                "version": "0.1.4"
+                "sha256": "2d9897d2cd6a8f5950aa0e28356b5230f75f3eb7ea54c5c9393e4633446457dc",
+                "size": 8842,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/mimgui/gate.lua",
+                "version": "0.1.5"
             },
             "akacross/mimgui/guard.lua": {
                 "sha256": "1578d2531d86191ef6217bc3265768d2511078247714a2237bb21c1e713669c4",
                 "size": 991,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/mimgui/guard.lua",
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/mimgui/guard.lua",
                 "version": "0.1.0"
             },
             "akacross/mimgui/init.lua": {
                 "sha256": "15e99ae2e19a15dc5c9041075a72497a99ca5c8eda32121df0626f53e26cc25e",
                 "size": 73,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/mimgui/init.lua",
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/mimgui/init.lua",
                 "version": "0.1.0"
             },
             "akacross/mimgui/loader.lua": {
-                "sha256": "7d44f952d7ceb3c496b03ac111c5cb5ba76749f4199fd34b263653b4b0e540a8",
-                "size": 4175,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/mimgui/loader.lua",
-                "version": "0.2.0"
+                "sha256": "7cfa724c4c6100a3b58a12e27511e2560d5841fd840c15947516ca3dbafecd15",
+                "size": 5638,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/mimgui/loader.lua",
+                "version": "0.3.0"
             },
             "akacross/mimgui/prereqs.lua": {
                 "sha256": "a566bcff4ee07ff72122ac20a379590767dd55ce38e13c5f1bd527e370362010",
                 "size": 5448,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/mimgui/prereqs.lua",
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/mimgui/prereqs.lua",
                 "version": "0.1.0"
             },
             "akacross/mimgui/settings.lua": {
                 "sha256": "9c6cd978ec0d83da8dd624954bb3fcd425082892c16ae25be234dac04909bc69",
                 "size": 171,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/mimgui/settings.lua",
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/mimgui/settings.lua",
                 "version": "0.1.1"
             },
             "akacross/mimgui/v1_72/LICENSE": {
                 "sha256": "df4b74acb305863b56efce70b9d1d03541c3fb8670b2d41c64cc5c6e1cd8462d",
                 "size": 1060,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/mimgui/v1_72/LICENSE"
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/mimgui/v1_72/LICENSE"
             },
             "akacross/mimgui/v1_72/cdefs.lua": {
                 "sha256": "8e5d3488f23c446a6a8a61b6b0ecc25cc38f326257b14801023bfad3bf650a7e",
                 "size": 118018,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/mimgui/v1_72/cdefs.lua"
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/mimgui/v1_72/cdefs.lua"
             },
             "akacross/mimgui/v1_72/cimguidx9_v1_72.dll": {
                 "sha256": "1a7a059974c33095edc2f2da880d7c79c99d7e3b3c189e2f51036bb7e519d88b",
                 "size": 543744,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/mimgui/v1_72/cimguidx9_v1_72.dll"
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/mimgui/v1_72/cimguidx9_v1_72.dll"
             },
             "akacross/mimgui/v1_72/dx9.lua": {
                 "sha256": "0d47162bafd30919579a48e02d64821939e72aa16ec3a938f350f6171814778a",
                 "size": 8122,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/mimgui/v1_72/dx9.lua"
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/mimgui/v1_72/dx9.lua"
             },
             "akacross/mimgui/v1_72/imgui.lua": {
                 "sha256": "9e0a6ef9677cda94cdea992aa57bdf80b772d587e2ec818cbd0d1450f1752b3a",
                 "size": 103888,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/mimgui/v1_72/imgui.lua"
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/mimgui/v1_72/imgui.lua"
             },
             "akacross/mimgui/v1_72/init.lua": {
                 "sha256": "db95e1f03ae02456572aeb283acf05f41f9a7675bf4f46ee97590e373698f2d9",
                 "size": 23599,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/mimgui/v1_72/init.lua",
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/mimgui/v1_72/init.lua",
                 "version": "1.7.11"
             },
             "akacross/mimgui/v1_72/win32.lua": {
                 "sha256": "90a3e731b1df60d2022c6935631553b2424aa28ae45b84797c62d5119df95bee",
                 "size": 2276,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/mimgui/v1_72/win32.lua"
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/mimgui/v1_72/win32.lua"
             },
             "akacross/mimgui/v1_92_8/LICENSE": {
                 "sha256": "20e74a8bc789b7411ce084e2f5740c075c27f1d700840b931bb5838defa1b23d",
                 "size": 1092,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/mimgui/v1_92_8/LICENSE"
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/mimgui/v1_92_8/LICENSE"
             },
             "akacross/mimgui/v1_92_8/cdefs.lua": {
                 "sha256": "43991066d739e51aadb6f7160ebeec2ea9da9da31c5c464fac66e5ddafb43044",
                 "size": 275815,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/mimgui/v1_92_8/cdefs.lua"
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/mimgui/v1_92_8/cdefs.lua"
             },
             "akacross/mimgui/v1_92_8/cimguidx9_v1_92_8.dll": {
                 "sha256": "55ea1397cd638b384ef9fcf07c82703a6b9f49ba7cfa63c5f4672661cb018c89",
                 "size": 1013248,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/mimgui/v1_92_8/cimguidx9_v1_92_8.dll"
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/mimgui/v1_92_8/cimguidx9_v1_92_8.dll"
             },
             "akacross/mimgui/v1_92_8/dx9.lua": {
                 "sha256": "0a5f20a2092d99da0c625c7bb288e7e48c7a68be39404cc4b3af1c3b2ce94a51",
                 "size": 6579,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/mimgui/v1_92_8/dx9.lua"
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/mimgui/v1_92_8/dx9.lua"
             },
             "akacross/mimgui/v1_92_8/imgui.lua": {
                 "sha256": "dc46e7435f141058592af5bc352f4028d8b7401d9eabe1e4a8bfbabaa388a0b5",
                 "size": 253594,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/mimgui/v1_92_8/imgui.lua"
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/mimgui/v1_92_8/imgui.lua"
             },
             "akacross/mimgui/v1_92_8/init.lua": {
-                "sha256": "3c06e78edf1a79376b863ac65417830d5b64d81debf643ecd73ee20f94e7766e",
-                "size": 29370,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/mimgui/v1_92_8/init.lua",
-                "version": "1.92.8.9"
+                "sha256": "59fafaa281496b8b7a274745ed603e0013a683bed77ad0e342147fb1900daa02",
+                "size": 29954,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/mimgui/v1_92_8/init.lua",
+                "version": "1.92.8.10"
             },
             "akacross/mimgui/v1_92_8/win32.lua": {
                 "sha256": "90a3e731b1df60d2022c6935631553b2424aa28ae45b84797c62d5119df95bee",
                 "size": 2276,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/mimgui/v1_92_8/win32.lua"
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/mimgui/v1_92_8/win32.lua"
+            },
+            "akacross/net.dll": {
+                "sha256": "7a2f17d5db59c0c1734daf03b0061ae47e54bbff529f9af7937acd14a1685cd8",
+                "size": 637440,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/net.dll"
+            },
+            "akacross/net.lua": {
+                "sha256": "1e98f2d30172a451447d5b1185ce3e2f5ba5fd8cabb7b05a653fc8caefef88ad",
+                "size": 20629,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/net.lua",
+                "version": "0.1.1"
             },
             "akacross/notifications.dds": {
                 "sha256": "38bae49eab322647206ed1838605604be8bf88e24cbceb8b606834494d01fef9",
                 "size": 87536,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/notifications.dds"
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/notifications.dds"
             },
             "akacross/notifications.lua": {
-                "sha256": "88cc196d0e8caae69864df62bae3fd4d464abb8553a731362ed0376f49408163",
-                "size": 24972,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/notifications.lua",
-                "version": "2.1.3"
+                "sha256": "a29516f214a9483b585f0eafccb084a2681cd23e59ae5913a54594686b3103c0",
+                "size": 25177,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/notifications.lua",
+                "version": "2.1.4"
             },
             "akacross/omp_browser.lua": {
                 "sha256": "486bdfa25a3aef005a4684221cc235364d89b514156664317f2cd7ed79c125fd",
                 "size": 5272,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/omp_browser.lua",
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/omp_browser.lua",
                 "version": "0.1.2"
             },
             "akacross/overlay_client.lua": {
-                "sha256": "321440ac6a5e12a710bffbe0a6f6581f7e16baadffd1f37771d304f99f4bc89b",
-                "size": 19877,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/overlay_client.lua",
-                "version": "0.2.8"
+                "sha256": "13aa47d6dab1ffd6f5ade9168d885c212673ae68d41ae874dbc2709631afc4f0",
+                "size": 20058,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/overlay_client.lua",
+                "version": "0.2.10"
             },
             "akacross/overlay_host.lua": {
-                "sha256": "842e6b710574a95c901680c1dc82ef3c872b4ac5a8f6288de00077e39a836047",
-                "size": 33934,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/overlay_host.lua",
-                "version": "0.10.1"
+                "sha256": "68db1a6f38d2879d37bbfa2ec38400ad2e12aef9201abdac3954758d6273ef1e",
+                "size": 43462,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/overlay_host.lua",
+                "version": "0.10.4"
             },
             "akacross/overlay_painter.lua": {
-                "sha256": "af55d7673a0886e71ab16b0e3f9d27bb852fd6b42e82b95adcbd15bb8829238e",
-                "size": 7274,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/overlay_painter.lua",
-                "version": "0.6.0"
+                "sha256": "1ff3e190694c7ac0cb58b1991da6360b0640a5b16ab2ef762a415df49af24423",
+                "size": 9512,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/overlay_painter.lua",
+                "version": "0.6.1"
             },
             "akacross/overlay_queue.lua": {
-                "sha256": "9e0fead00f4ca64ed9a1b6518be46cb0b4e21eac33e6bba9a36fe743c3ba3de0",
-                "size": 12929,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/overlay_queue.lua",
-                "version": "0.5.2"
+                "sha256": "408f37101cdb38d666e4fc0828a95b16c11f6fb21c6d9bee47f6777383475cf1",
+                "size": 15664,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/overlay_queue.lua",
+                "version": "0.5.3"
             },
             "akacross/overlay_toasts.lua": {
                 "sha256": "065148a06df0d41788cba71a93856245661ebc7b159c7e2e03e91821c0ccbfe8",
                 "size": 2897,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/overlay_toasts.lua",
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/overlay_toasts.lua",
                 "version": "0.1.1"
             },
             "akacross/overlay_windows.lua": {
-                "sha256": "69472dca97d768daa0342dcfd251ef43cc94fe6792d0d6fe13f68ad1bf839bc5",
-                "size": 7205,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/overlay_windows.lua",
-                "version": "0.1.3"
+                "sha256": "5aa3bcf00ad843c8022514177fe69769a9f4405f3c328268b38168b273407b8b",
+                "size": 7620,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/overlay_windows.lua",
+                "version": "0.1.4"
             },
             "akacross/perf.lua": {
-                "sha256": "d29f8e858d1061a7956f49f11e3710de21653d3f899574670a82ee7bd03cda34",
-                "size": 19625,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/perf.lua",
-                "version": "0.2.5"
+                "sha256": "bb5e4b7ea2c3cebd8335e6b621b514f688ae2ce2e3f3833ef7a662120d9cf90d",
+                "size": 20342,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/perf.lua",
+                "version": "0.2.7"
             },
             "akacross/perf_host.lua": {
                 "sha256": "e3007d1aa2aad0ec2c0a175656c4e4e363d50b8b3c653de13d21f51161e4cec6",
                 "size": 23237,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/perf_host.lua",
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/perf_host.lua",
                 "version": "0.6.1"
+            },
+            "akacross/platform.lua": {
+                "sha256": "52417771dfc09ad98de56c8ca5c1185502ecd9504c1f58bef887c3119b67460c",
+                "size": 2671,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/platform.lua",
+                "version": "0.3.0"
             },
             "akacross/scale.lua": {
                 "sha256": "00eb779b50e7e83ee9f106123d0403a67e3fbf47821e18d2a0c2807d38fe5523",
                 "size": 6181,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/scale.lua",
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/scale.lua",
                 "version": "0.1.4"
             },
             "akacross/style.lua": {
-                "sha256": "5ce83ce855ba23dde71393a937f61dbaddbf3f7f5cf5b0367d7e118d6b2e7a00",
-                "size": 21654,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/style.lua",
-                "version": "0.10.4"
+                "sha256": "a25e1997823e0a43acd9da76921a93ab1b2a33bf7060e3357743ddec54888e3f",
+                "size": 22879,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/style.lua",
+                "version": "0.11.0"
             },
             "akacross/textures.lua": {
-                "sha256": "9eec37a6ce09e6baf26af89c18fd604f77c98da6aafa82660973dd7c71af8a48",
-                "size": 17645,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/textures.lua",
-                "version": "0.3.2"
+                "sha256": "c6d8a404c5b287122e9303df54f07eef5d19723e1508b5c7633b58b6689334ba",
+                "size": 22415,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/textures.lua",
+                "version": "0.4.0"
             },
             "akacross/update_ui.lua": {
-                "sha256": "a64864baf18ad1ec6aa185aee71331be149d2a9801890b5f31273e94ad8a267b",
-                "size": 25726,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/update_ui.lua",
-                "version": "0.2.1"
+                "sha256": "25dc4292b7d776853e9eb7a6efb37a1176adcbd89a5bd5c4e0f12bff151456d4",
+                "size": 27072,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/update_ui.lua",
+                "version": "0.3.1"
             },
             "akacross/updater.lua": {
-                "sha256": "551c36f4044dd5a814b7b60a710cdd5f4b9e72064adab9b004cc19faf93a9725",
-                "size": 48882,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/updater.lua",
-                "version": "0.6.0"
+                "sha256": "6e2f3afcb78c39ae606d13a58bab07106bb2e1f7630afc0003dc451f00a2b227",
+                "size": 52634,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/updater.lua",
+                "version": "0.7.0"
             },
             "akacross/urp_menu.lua": {
                 "sha256": "6cc72f4d474181e00df56f0f0ad50198a6b69ec4c113f2f3858cc866bdb6b5c5",
                 "size": 3354,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/urp_menu.lua",
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/urp_menu.lua",
                 "version": "0.2.0"
             },
             "akacross/window.lua": {
-                "sha256": "e697c1cfc06050f6517b4fe134c5ce8d5d853236d19fd42309a077ac9c5650b2",
-                "size": 65904,
-                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.4.0/lib/akacross/window.lua",
-                "version": "0.12.0"
+                "sha256": "05fabed1575342d6265315e36f60180dd650af60d241b84a383e2003a4fbf020",
+                "size": 67471,
+                "url": "https://updates.akacross.com/akacross/runtime/-/raw/v1.5.0/lib/akacross/window.lua",
+                "version": "0.12.1"
             },
             "radio/README.md": {
                 "sha256": "22312adf16b79edbbd471cd9caa8846ce9c6f2fb29ce186094d82bcdfb4a87b7",
                 "size": 35324,
-                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.7/lib/radio/README.md"
+                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.8/lib/radio/README.md"
             },
             "radio/artwork.lua": {
                 "sha256": "e9ace11564a5f6c80317c7fbed0ab3cb1d4369dae95a6682c486265302dc539b",
                 "size": 13548,
-                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.7/lib/radio/artwork.lua",
+                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.8/lib/radio/artwork.lua",
                 "version": "2.2.1"
             },
             "radio/audio.lua": {
-                "sha256": "25ce03803504dfba830bb17b74bf878fb23e896e1c63a299827ef8be0fe2d433",
-                "size": 34376,
-                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.7/lib/radio/audio.lua",
-                "version": "2.2.2"
+                "sha256": "f975ff7b019065b1eaf92dcc7255b689afa05eb16af04839a917b87b898d4344",
+                "size": 34609,
+                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.8/lib/radio/audio.lua",
+                "version": "2.2.3"
             },
             "radio/bass/SOURCE.json": {
                 "sha256": "aeefa5f9a5f41637831e26eeefd389b8523d8d131a5eed75544e90b9cb5b2e0a",
                 "size": 767,
-                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.7/lib/radio/bass/SOURCE.json"
+                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.8/lib/radio/bass/SOURCE.json"
             },
             "radio/bass/bass.dll": {
                 "sha256": "ce5e97630cf4e1ef12a9afad785683414b7504efc443766333360ad2ed142eba",
                 "size": 144696,
-                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.7/lib/radio/bass/bass.dll"
+                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.8/lib/radio/bass/bass.dll"
             },
             "radio/bass/bass.txt": {
                 "sha256": "e2a6a97c41892f9df78c367e7901cbe2262843e80edd23882b721f50f7a9de4b",
                 "size": 91429,
-                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.7/lib/radio/bass/bass.txt"
+                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.8/lib/radio/bass/bass.txt"
             },
             "radio/catalog.lua": {
-                "sha256": "f1ff27be625daf00be14d06c6ce4843926d6299cfcf18b1cc2d93b7db905eea3",
-                "size": 3381,
-                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.7/lib/radio/catalog.lua",
-                "version": "2.2.1"
+                "sha256": "ea57ff0836f4880915174995c663a0d2ba4653eff1aa6b0f72655804ca7a029c",
+                "size": 3568,
+                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.8/lib/radio/catalog.lua",
+                "version": "2.2.2"
             },
             "radio/changelog.json": {
-                "sha256": "247ae060b1ec47bf759353d30d1a790469cb504622c4843e7e8364770304990c",
-                "size": 4519,
-                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.7/lib/radio/changelog.json",
-                "version": "2.2.7"
+                "sha256": "151c990140246046be8ab9f90ef0bf8b6c0a18afa8bda7f3f7e60c91e65ffc8b",
+                "size": 4981,
+                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.8/lib/radio/changelog.json",
+                "version": "2.2.8"
             },
             "radio/codecs/SOURCE.json": {
                 "sha256": "41d65c7419cce4030e713d7b5e95ebee17e2466a8f727b8e28728ab2bac55b3e",
                 "size": 2745,
-                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.7/lib/radio/codecs/SOURCE.json"
+                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.8/lib/radio/codecs/SOURCE.json"
             },
             "radio/codecs/bass_aac-gpl.txt": {
                 "sha256": "ddb9db7630752f8fdc6898f7c99a99eaeeac5213627ecb093df9c82f56175dc7",
                 "size": 17990,
-                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.7/lib/radio/codecs/bass_aac-gpl.txt"
+                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.8/lib/radio/codecs/bass_aac-gpl.txt"
             },
             "radio/codecs/bass_aac.dll": {
                 "sha256": "b25b8d5d580827e2f9be781ab1bcb34f36db564c07c045783deec038c24211c1",
                 "size": 259072,
-                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.7/lib/radio/codecs/bass_aac.dll"
+                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.8/lib/radio/codecs/bass_aac.dll"
             },
             "radio/codecs/bass_aac.txt": {
                 "sha256": "c67d9db2494523873be5889f9dae7621651c0f287532a4869fb1993000c3850f",
                 "size": 1319,
-                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.7/lib/radio/codecs/bass_aac.txt"
+                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.8/lib/radio/codecs/bass_aac.txt"
             },
             "radio/codecs/bassflac.dll": {
                 "sha256": "7ec6ea05e8fb0bd2f828f08098d913caa1cb53dae4e895cd3274b70148d4c19a",
                 "size": 40896,
-                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.7/lib/radio/codecs/bassflac.dll"
+                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.8/lib/radio/codecs/bassflac.dll"
             },
             "radio/codecs/bassflac.txt": {
                 "sha256": "228227cb203ccff945f18cf5e1240681103e4beaf26aa0e8fb0bef1932b81b49",
                 "size": 7259,
-                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.7/lib/radio/codecs/bassflac.txt"
+                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.8/lib/radio/codecs/bassflac.txt"
             },
             "radio/codecs/basshls.dll": {
                 "sha256": "509ac59d77e094f6e70a1202a050534b1d128d0b822af0bc7600200ee6534530",
                 "size": 22168,
-                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.7/lib/radio/codecs/basshls.dll"
+                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.8/lib/radio/codecs/basshls.dll"
             },
             "radio/codecs/basshls.txt": {
                 "sha256": "8f1ff67c1fe3bc722d4f898c222eae3790279bfe7f05d04093bd272c2573e6d4",
                 "size": 5337,
-                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.7/lib/radio/codecs/basshls.txt"
+                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.8/lib/radio/codecs/basshls.txt"
             },
             "radio/codecs/bassopus.dll": {
                 "sha256": "38e7f1e913532b9560a659cc2636e76d8a90504b21c824b391f379552508469c",
                 "size": 78848,
-                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.7/lib/radio/codecs/bassopus.dll"
+                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.8/lib/radio/codecs/bassopus.dll"
             },
             "radio/codecs/bassopus.txt": {
                 "sha256": "61f4bec13162e133c6d029eb3bc10075a412dab4ebb94d7c21bc5468fe9204ca",
                 "size": 6086,
-                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.7/lib/radio/codecs/bassopus.txt"
+                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.8/lib/radio/codecs/bassopus.txt"
             },
             "radio/codecs/basswebm.dll": {
                 "sha256": "302ba53c5e79ad0ec4374db2b96796160ef37f1797b028de66632e547d3fb01a",
                 "size": 33224,
-                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.7/lib/radio/codecs/basswebm.dll"
+                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.8/lib/radio/codecs/basswebm.dll"
             },
             "radio/codecs/basswebm.txt": {
                 "sha256": "5387eebdf552307e6931d6ba82852a5c291ab6d93c17ad455730cc62f1f3a05b",
                 "size": 4829,
-                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.7/lib/radio/codecs/basswebm.txt"
+                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.8/lib/radio/codecs/basswebm.txt"
             },
             "radio/core.lua": {
                 "sha256": "066e732d0cfce34389f3990c10ea1f25159486c0325e6e685da5ce317b775fc9",
                 "size": 27855,
-                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.7/lib/radio/core.lua",
+                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.8/lib/radio/core.lua",
                 "version": "2.2.1"
             },
             "radio/native/SOURCE.json": {
                 "sha256": "0d5b99d41452d9685b3e98d2276789d2d46aadbabec19b922c0f65123b97ee59",
                 "size": 829,
-                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.7/lib/radio/native/SOURCE.json"
+                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.8/lib/radio/native/SOURCE.json"
             },
             "radio/native/connect.c": {
                 "sha256": "b49c8adbc600a73a20d4d52c864913e6dd3d591222af78f354dca2ab4d14ec86",
                 "size": 5154,
-                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.7/lib/radio/native/connect.c"
+                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.8/lib/radio/native/connect.c"
             },
             "radio/native/radio_connect.dll": {
                 "sha256": "1c4ef371e0a77dbe0f2625e6da569418ba0f656b53cb65ea309eca224dc45745",
                 "size": 12755,
-                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.7/lib/radio/native/radio_connect.dll"
+                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.8/lib/radio/native/radio_connect.dll"
             },
             "radio/ui.lua": {
                 "sha256": "12514f2b2ab0779ad7c32776b63eebdd807b8d9141d8f4cfd298e2a5cd2cb553",
                 "size": 79400,
-                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.7/lib/radio/ui.lua",
+                "url": "https://updates.akacross.com/akacross/radio/-/raw/v2.2.8/lib/radio/ui.lua",
                 "version": "2.2.3"
             }
         },
         "mod": "radio",
         "requires": {
-            "akacross/app.lua": ">=0.4.0",
+            "akacross/app.lua": ">=0.4.1",
             "akacross/bass.lua": ">=0.1.1",
             "akacross/carbJsonConfig.lua": ">=0.1.3",
-            "akacross/changelog.json": ">=1.4.0",
+            "akacross/changelog.json": ">=1.5.0",
             "akacross/chat.lua": ">=0.3.1",
-            "akacross/claims.lua": ">=0.3.1",
+            "akacross/claims.lua": ">=0.3.2",
             "akacross/commands.lua": ">=0.2.1",
-            "akacross/config.lua": ">=0.5.1",
+            "akacross/config.lua": ">=0.5.2",
             "akacross/core.dll": "",
-            "akacross/core.lua": ">=0.1.0",
+            "akacross/core.lua": ">=0.1.6",
             "akacross/cursor.lua": ">=0.2.13",
-            "akacross/deps.lua": ">=0.13.0",
+            "akacross/deps.lua": ">=0.14.0",
             "akacross/draw.lua": ">=0.7.0",
-            "akacross/draw_imgui.lua": ">=0.7.0",
+            "akacross/draw_imgui.lua": ">=0.7.1",
             "akacross/font_atlas.lua": ">=0.3.0",
             "akacross/fonts.lua": ">=0.1.4",
             "akacross/hash.lua": ">=0.1.2",
             "akacross/host_protocol.lua": ">=0.1.0",
-            "akacross/hotkeys.lua": ">=0.3.2",
-            "akacross/imgui_funcs.lua": ">=0.2.8",
+            "akacross/hotkeys.lua": ">=0.3.3",
+            "akacross/hwid.lua": ">=0.1.1",
+            "akacross/imgui_funcs.lua": ">=0.2.10",
             "akacross/interface.lua": ">=0.2.1",
             "akacross/keybinds.lua": ">=0.4.4",
             "akacross/log.lua": ">=0.4.0",
@@ -547,10 +571,10 @@
             "akacross/mimgui/SOURCES.json": "",
             "akacross/mimgui/compat193.lua": ">=0.1.0",
             "akacross/mimgui/compat72.lua": ">=0.5.0",
-            "akacross/mimgui/gate.lua": ">=0.1.4",
+            "akacross/mimgui/gate.lua": ">=0.1.5",
             "akacross/mimgui/guard.lua": ">=0.1.0",
             "akacross/mimgui/init.lua": ">=0.1.0",
-            "akacross/mimgui/loader.lua": ">=0.2.0",
+            "akacross/mimgui/loader.lua": ">=0.3.0",
             "akacross/mimgui/prereqs.lua": ">=0.1.0",
             "akacross/mimgui/settings.lua": ">=0.1.1",
             "akacross/mimgui/v1_72/LICENSE": "",
@@ -567,32 +591,35 @@
             "akacross/mimgui/v1_92_8/imgui.lua": "",
             "akacross/mimgui/v1_92_8/init.lua": "",
             "akacross/mimgui/v1_92_8/win32.lua": "",
+            "akacross/net.dll": "",
+            "akacross/net.lua": ">=0.1.1",
             "akacross/notifications.dds": "",
-            "akacross/notifications.lua": ">=2.1.3",
+            "akacross/notifications.lua": ">=2.1.4",
             "akacross/omp_browser.lua": ">=0.1.2",
-            "akacross/overlay_client.lua": ">=0.2.8",
-            "akacross/overlay_host.lua": ">=0.10.1",
-            "akacross/overlay_painter.lua": ">=0.6.0",
-            "akacross/overlay_queue.lua": ">=0.5.2",
+            "akacross/overlay_client.lua": ">=0.2.10",
+            "akacross/overlay_host.lua": ">=0.10.4",
+            "akacross/overlay_painter.lua": ">=0.6.1",
+            "akacross/overlay_queue.lua": ">=0.5.3",
             "akacross/overlay_toasts.lua": ">=0.1.1",
-            "akacross/overlay_windows.lua": ">=0.1.3",
-            "akacross/perf.lua": ">=0.2.5",
+            "akacross/overlay_windows.lua": ">=0.1.4",
+            "akacross/perf.lua": ">=0.2.7",
             "akacross/perf_host.lua": ">=0.6.1",
+            "akacross/platform.lua": ">=0.3.0",
             "akacross/scale.lua": ">=0.1.4",
-            "akacross/style.lua": ">=0.10.4",
-            "akacross/textures.lua": ">=0.3.2",
-            "akacross/update_ui.lua": ">=0.2.1",
-            "akacross/updater.lua": ">=0.6.0",
+            "akacross/style.lua": ">=0.11.0",
+            "akacross/textures.lua": ">=0.4.0",
+            "akacross/update_ui.lua": ">=0.3.1",
+            "akacross/updater.lua": ">=0.7.0",
             "akacross/urp_menu.lua": ">=0.2.0",
-            "akacross/window.lua": ">=0.12.0",
+            "akacross/window.lua": ">=0.12.1",
             "radio/README.md": "",
             "radio/artwork.lua": ">=2.2.1",
-            "radio/audio.lua": ">=2.2.2",
+            "radio/audio.lua": ">=2.2.3",
             "radio/bass/SOURCE.json": "",
             "radio/bass/bass.dll": "",
             "radio/bass/bass.txt": "",
-            "radio/catalog.lua": ">=2.2.1",
-            "radio/changelog.json": ">=2.2.7",
+            "radio/catalog.lua": ">=2.2.2",
+            "radio/changelog.json": ">=2.2.8",
             "radio/codecs/SOURCE.json": "",
             "radio/codecs/bass_aac-gpl.txt": "",
             "radio/codecs/bass_aac.dll": "",
@@ -613,8 +640,8 @@
         },
         "revision": 1,
         "runtimeApi": 2,
-        "runtimeRef": "v1.4.0",
+        "runtimeRef": "v1.5.0",
         "schema": 1,
-        "version": "2.2.7"
+        "version": "2.2.8"
     }
 }
